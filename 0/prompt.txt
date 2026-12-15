@@ -1,0 +1,7 @@
+sign  into github with entire, and set up entireentire repo mirror add                          
+Signed in as google-109399217429481974980 (us) via https://us.auth.entire.io
+no GitHub account is connected; connect GitHub in your Entire account settings to mirror repos
+
+---
+
+I think my github is synced now, what do I need to do for entire to work for my peers with this repo
