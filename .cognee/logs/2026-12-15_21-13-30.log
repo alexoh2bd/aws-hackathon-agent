@@ -1,0 +1,178 @@
+2026-12-15T21:13:30.487665 [INFO    ] Log file created at: C:\Users\akv_6\OneDrive\Desktop\AWS\aws-hackathon-agent\.cognee\logs\2026-12-15_21-13-30.log log_file=C:\Users\akv_6\OneDrive\Desktop\AWS\aws-hackathon-agent\.cognee\logs\2026-12-15_21-13-30.log [cognee.shared.logging_utils]
+2026-12-15T21:13:30.487882 [WARNING ] Cognee 1.0 changes: New API — remember/recall/forget/improve (V1 add/cognify/search still work). Session memory enabled by default (CACHING=false to disable). Multi-user access control on by default (ENABLE_BACKEND_ACCESS_CONTROL=false to disable). Agents (@cognee.agent) auto-verified on registration. See https://docs.cognee.ai/ [cognee.shared.logging_utils]
+2026-12-15T21:13:30.488193 [INFO    ] Logging initialized python_version=3.13.14 structlog_version=25.5.0 cognee_version=1.6.13 os_info=Windows 11 (10.0.26200) database_path=C:\Users\akv_6\OneDrive\Desktop\AWS\aws-hackathon-agent\.cognee\system\databases [cognee.shared.logging_utils]
+2026-12-15T21:13:30.488290 [INFO    ] Database storage: C:\Users\akv_6\OneDrive\Desktop\AWS\aws-hackathon-agent\.cognee\system\databases [cognee.shared.logging_utils]
+2026-12-15T21:13:30.488375 [INFO    ] Loaded settings from C:\Users\akv_6\OneDrive\Desktop\AWS\aws-hackathon-agent\.env; its values take precedence over preset environment variables. [cognee.shared.logging_utils]
+2026-12-15T21:13:31.985439 [INFO    ] auth posture: authentication=disabled, multi_tenant=disabled (inherited from ENABLE_BACKEND_ACCESS_CONTROL) [get_authenticated_user]
+Fresh database: building the schema from the migration chain.
+setup plugin alembic.autogenerate.schemas
+setup plugin alembic.autogenerate.tables
+setup plugin alembic.autogenerate.types
+setup plugin alembic.autogenerate.constraints
+setup plugin alembic.autogenerate.defaults
+setup plugin alembic.autogenerate.comments
+setup plugin alembic.ext.checkconstraint_byname
+Using database: sqlite+aiosqlite:///C:\Users\akv_6\OneDrive\Desktop\AWS\aws-hackathon-agent\.cognee\system\databases/cognee_db
+Context impl SQLiteImpl.
+Will assume non-transactional DDL.
+Running upgrade  -> 8057ae7329c2, Initial migration
+Running upgrade 8057ae7329c2 -> 482cd6517ce4, Add default user
+Running upgrade 482cd6517ce4 -> 1d0bb7fede17, Add pipeline run status
+Running upgrade 1d0bb7fede17 -> ab7e313804ae, permission_system_rework
+Running upgrade ab7e313804ae -> e4ebee1091e7, Expand data model info
+Running upgrade e4ebee1091e7 -> b9274c27a25a, kuzu-11-migration
+Running upgrade b9274c27a25a -> 1daae0df1866, incremental_loading
+Running upgrade 1daae0df1866 -> 9e7a3cb85175, loader_separation
+Running upgrade 9e7a3cb85175 -> 45957f0a9849, Add notebook table
+Running upgrade 45957f0a9849 -> 211ab850ef3d, Add sync_operations table
+Running upgrade 211ab850ef3d -> c946955da633, Multi Tenant Support
+Running upgrade c946955da633 -> 76625596c5c3, Expand dataset database for multi user
+Running upgrade 76625596c5c3 -> 46a6ce2bd2b2, Expand dataset database with json connection field
+Running upgrade 46a6ce2bd2b2 -> a1b2c3d4e5f6, Add label column to data table
+Running upgrade a1b2c3d4e5f6 -> e1ec1dcb50b6, add_last_accessed_to_data
+Running upgrade e1ec1dcb50b6 -> 1a58b986e6e1, Enable delete for old tutorial notebooks
+Running upgrade 1a58b986e6e1 -> 84e5d08260d6, Replace graph ledger table with nodes and edges tables
+Running upgrade 84e5d08260d6 -> 18f01b0a0b4c, create principal configuration table
+Running upgrade 18f01b0a0b4c -> b1c2d3e4f5a6, add_user_api_key_table
+Running upgrade b1c2d3e4f5a6 -> f1a2b3c4d5e6, add_importance_weight_to_data
+Running upgrade f1a2b3c4d5e6 -> d4e5f6a7b8c9, add dataset_configuration table
+Running upgrade d4e5f6a7b8c9 -> 6ee94db7381f, remove unique constraint tenant name
+Running upgrade 6ee94db7381f -> b2c3d4e5f6a7, add created_at index to queries and results tables
+Running upgrade b2c3d4e5f6a7 -> 7c5d4e2f8a91, Add parent_user_id to users
+Running upgrade 7c5d4e2f8a91 -> 24f5d4f64d0d, Add session lifecycle tables.
+Running upgrade 24f5d4f64d0d -> 760ef4f08ef0, change node label and type to text
+Running upgrade 760ef4f08ef0 -> c1a2b3d4e5f9, Add Cognee version and migration revision tracking to dataset_database
+Running upgrade c1a2b3d4e5f9 -> d8f4a1b2c3e9, Add the single-row global_database_version table
+Running upgrade d8f4a1b2c3e9 -> aa753a730673, add pipeline run id to nodes and edges
+Running upgrade aa753a730673 -> b2c4d6e8f0a1, add_integration_credentials_table
+Running upgrade b2c4d6e8f0a1 -> c3d5e7f9a1b2, dedupe cache_session_context and add unique entry index
+Running upgrade c3d5e7f9a1b2 -> d4e6f8a0b2c3, add_integration_credentials_workspace_id
+Running upgrade d4e6f8a0b2c3 -> e5a7b9c1d3f4, add_dataset_id_to_queries_and_results
+Running upgrade e5a7b9c1d3f4 -> c5d7e9f1a3b5, add_dataset_id_to_data
+Running upgrade c5d7e9f1a3b5 -> d6e8f0a2b4c6, backfill_dataset_scoped_data_drop_dataset_data
+Running upgrade d6e8f0a2b4c6 -> f2b4c6d8e0a1, add_system_metadata_to_data
+Running upgrade f2b4c6d8e0a1 -> b8c1d3e5f7a9, Add provenance_entries table
+Running upgrade b8c1d3e5f7a9 -> a7f3c9e1b5d2, Extend pipeline_runs into the operation record (SDK-399)
+Running upgrade a7f3c9e1b5d2 -> c7e2a9b4d1f3, add_created_and_last_used_to_user_api_key
+Running upgrade c7e2a9b4d1f3 -> c4e8a1f6b3d7, Index pipeline_runs on (created_at, id)
+Running upgrade c4e8a1f6b3d7 -> b3d5f7a9c1e2, add_graph_metrics_has_full_metrics
+Running upgrade b3d5f7a9c1e2 -> d1e2f3a4b5c6, Add composite index on pipeline_runs for the /status latest-run lookup
+Running upgrade d1e2f3a4b5c6 -> f3a7b9c1d2e4, Add the compact graph edge evidence sidecar.
+Running upgrade f3a7b9c1d2e4 -> 1c22e6cb5aec, Reconcile every database to the chain's frozen truth
+Running upgrade 1c22e6cb5aec -> a7c2e9f4b8d1, Add agent_id to session_records for agent-to-search attribution
+Running upgrade a7c2e9f4b8d1 -> e7f9a1c3d5b8, Add composite index on data for the dataset listing
+Running upgrade e7f9a1c3d5b8 -> f6b8d0a2c4e6, Add the capability layer
+Running upgrade f6b8d0a2c4e6 -> d4a8e2f6b1c9, Add embedding token usage columns (SDK-1077)
+Running upgrade d4a8e2f6b1c9 -> b7e4c2a9d6f1, Drop the data key from pipeline_runs.run_info (COG-6089)
+Running upgrade b7e4c2a9d6f1 -> dd760c09e075, Move pipeline_runs.session_id into pipeline_run_sessions (CLO-1105)
+Running upgrade dd760c09e075 -> 91e29f0d0467, Add integration_sync_policies: when a principal's connections sync (SDK-1434)
+Running upgrade 91e29f0d0467 -> e3f1a9c5b7d2, Record who revoked an integration connection
+Running upgrade e3f1a9c5b7d2 -> 3cb1c5e71f26, Add pipeline_run_shards and pipeline_run_shard_items
+Running upgrade 3cb1c5e71f26 -> dc20c253a525, Add the user_refresh_token table
+Relational migrations applied (target head).
+Applying migration 'namespace_entity_type_node_ids' (cognee 1.2.0).
+2026-12-15T21:13:35.385738 [WARNING ] No nodes found in the database [cognee.shared.logging_utils]
+Applying migration 'namespace_edge_type_point_ids' (cognee 1.2.0).
+2026-12-15T21:13:35.404316 [WARNING ] No nodes found in the database [cognee.shared.logging_utils]
+EdgeType point id migration done (0 edge text(s) considered).
+Applying migration 'postgres_graph_provenance_columns' (cognee 1.2.2).
+Applying migration 'ladybug_graph_provenance_columns' (cognee 1.5.0).
+Applying migration 'rekey_fork_document_ids' (cognee 1.5.0).
+Applying migration 'pgvector_hnsw_indexes' (cognee 1.6.6).
+Applying migration 'postgres_graph_source_ref_tables' (cognee 1.6.9).
+Applying migration 'reembed_local_default_embedding_model' (cognee 1.6.11).
+Applying migration 'postgres_graph_kg_tables' (cognee 1.6.12).
+Applying migration 'remove_edge_text_vectors' (cognee 1.6.12).
+2026-12-15T21:13:39.430635 [WARNING ] Could not load a matching tokenizer for embedding model 'jina-embeddings-v3' (could not load tokenizer.json for 'jina-embeddings-v3' (401 Client Error. (Request ID: Root=1-6b21ad83-503fdcf34a34d3967230a3cc;0ff3e52c-e110-4b74-871d-bdff9f80b271)
+
+Repository Not Found for url: https://huggingface.co/jina-embeddings-v3/resolve/main/tokenizer.json.
+Please make sure you specified the correct `repo_id` and `repo_type`.
+If you are trying to access a private or gated repo, make sure you are authenticated. For more details, see https://huggingface.co/docs/huggingface_hub/authentication
+Invalid username or password.), and transformers, which can build the tokenizer from the repo's other files, is not installed). Falling back to TikToken, so token counts are approximate. transformers is not installed. Install it with: pip install "cognee[huggingface]" exception_type=ImportError exception_message=could not load tokenizer.json for 'jina-embeddings-v3' (401 Client Error. (Request ID: Root=1-6b21ad83-503fdcf34a34d3967230a3cc;0ff3e52c-e110-4b74-871d-bdff9f80b271)
+
+Repository Not Found for url: https://huggingface.co/jina-embeddings-v3/resolve/main/tokenizer.json.
+Please make sure you specified the correct `repo_id` and `repo_type`.
+If you are trying to access a private or gated repo, make sure you are authenticated. For more details, see https://huggingface.co/docs/huggingface_hub/authentication
+Invalid username or password.), and transformers, which can build the tokenizer from the repo's other files, is not installed traceback=True [tokenizer_resolver]
+Applying migration 'pgvector_bit_indexes' (cognee 1.6.12).
+Applying migration 'drop_name_keyed_dlt_staging' (cognee 1.6.12).
+Vector adapter storage sync: {'checked_collections': [], 'migrated_collections': [], 'skipped_collections': []}
+Migrated global databases: ['namespace_entity_type_node_ids', 'namespace_edge_type_point_ids', 'postgres_graph_provenance_columns', 'ladybug_graph_provenance_columns', 'rekey_fork_document_ids', 'pgvector_hnsw_indexes', 'postgres_graph_source_ref_tables', 'reembed_local_default_embedding_model', 'postgres_graph_kg_tables', 'remove_edge_text_vectors', 'pgvector_bit_indexes', 'drop_name_keyed_dlt_staging'].
+2026-12-15T21:13:45.402599 [INFO    ] Skipping LLM/embedding connection tests (COGNEE_SKIP_CONNECTION_TEST is set). [cognee.shared.logging_utils]
+2026-12-15T21:13:45.488575 [INFO    ] Pipeline item started: `e1f7a341-807a-5e09-ab0d-194191b4ab44` [run_tasks_with_telemetry()]
+2026-12-15T21:13:45.488699 [INFO    ] Coroutine task started: `resolve_data_directories` [run_tasks_base]
+2026-12-15T21:13:45.489698 [INFO    ] Coroutine task started: `ingest_data` [run_tasks_base]
+2026-12-15T21:13:45.489868 [INFO    ] cognee-core store_to_dataset starting [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.489985 [INFO    ] cognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items) [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.490185 [INFO    ] cognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.490276 [INFO    ] cognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items) [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.505321 [INFO    ] cognee-core store_to_dataset [loop 2/4] finished in 0.015 seconds [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.505440 [INFO    ] cognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items) [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.505741 [INFO    ] Registered loader: pypdf_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.505836 [INFO    ] Registered loader: text_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.505918 [INFO    ] Registered loader: code_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506003 [INFO    ] Registered loader: image_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506089 [INFO    ] Registered loader: audio_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506163 [INFO    ] Registered loader: video_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506238 [INFO    ] Registered loader: csv_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506307 [INFO    ] Registered loader: advanced_pdf_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506874 [INFO    ] Registered loader: docling_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.506983 [INFO    ] Registered loader: dlt_csv_loader [cognee.infrastructure.loaders.LoaderEngine]
+2026-12-15T21:13:45.508529 [INFO    ] cognee-core store_to_dataset [loop 3/4] finished in 0.003 seconds [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.508632 [INFO    ] cognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated) [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.523392 [INFO    ] cognee-core store_to_dataset [loop 4/4] finished in 0.015 seconds [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.523508 [INFO    ] cognee-core store_to_dataset finished in 0.034 seconds [cognee.tasks.ingestion.ingest_data]
+2026-12-15T21:13:45.523699 [INFO    ] Coroutine task completed: `ingest_data` [run_tasks_base]
+2026-12-15T21:13:45.523796 [INFO    ] Coroutine task completed: `resolve_data_directories` [run_tasks_base]
+2026-12-15T21:13:45.523884 [INFO    ] Pipeline item completed: `e1f7a341-807a-5e09-ab0d-194191b4ab44` [run_tasks_with_telemetry()]
+2026-12-15T21:13:45.581416 [WARNING ] Could not determine how many tokens embedding model 'jina-embeddings-v3' accepts; chunks are limited to 4096 tokens (EMBEDDING_MAX_COMPLETION_TOKENS). If the model accepts fewer, set it to the model's limit, or text beyond it may be dropped. [cognee.shared.logging_utils]
+2026-12-15T21:13:45.722509 [INFO    ] Building memory for dataset 'e2e_check': extraction run 47eb8549-6bb1-4dcb-9d91-38341edc5208 (cognify_pipeline) started; the indexing run goes first so the data answers searches before extraction. [cognify]
+2026-12-15T21:13:45.811684 [INFO    ] Indexing dataset 'e2e_check' (indexing_pipeline, run 0ac5d818-c5ff-4e6d-9613-da476869e7cf): chunking and embedding 1 item(s) so chunk searches answer before entity extraction. [cognify]
+2026-12-15T21:13:45.812019 [INFO    ] Pipeline item started: `ed6f13df-fb07-5cb4-aca3-d368fda47812` [run_tasks_with_telemetry()]
+2026-12-15T21:13:45.812129 [INFO    ] Coroutine task started: `classify_documents` [run_tasks_base]
+2026-12-15T21:13:45.812392 [INFO    ] Async Generator task started: `extract_chunks_from_documents` [run_tasks_base]
+2026-12-15T21:13:45.831141 [INFO    ] Coroutine task started: `index_chunks_for_search` [run_tasks_base]
+2026-12-15T21:13:46.005433 [WARNING ] Could not determine how many tokens embedding model 'jina-embeddings-v3' accepts; chunks are limited to 4096 tokens (EMBEDDING_MAX_COMPLETION_TOKENS). If the model accepts fewer, set it to the model's limit, or text beyond it may be dropped. [cognee.shared.logging_utils]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:13:47.204707 [INFO    ] Coroutine task completed: `index_chunks_for_search` [run_tasks_base]
+2026-12-15T21:13:47.204853 [INFO    ] Async Generator task completed: `extract_chunks_from_documents` [run_tasks_base]
+2026-12-15T21:13:47.204954 [INFO    ] Coroutine task completed: `classify_documents` [run_tasks_base]
+2026-12-15T21:13:47.205047 [INFO    ] Pipeline item completed: `ed6f13df-fb07-5cb4-aca3-d368fda47812` [run_tasks_with_telemetry()]
+2026-12-15T21:13:47.273022 [INFO    ] Dataset 'e2e_check' is indexed: 1 item(s) chunked and embedded, 0 already were. Chunk searches (CHUNKS, CHUNKS_LEXICAL, RAG_COMPLETION, HYBRID_COMPLETION) answer now; entity extraction is next, and graph-based answers improve once it completes. [cognify]
+2026-12-15T21:13:47.274824 [INFO    ] Extracting entities and relationships for dataset 'e2e_check' (cognify_pipeline, run 47eb8549-6bb1-4dcb-9d91-38341edc5208). [cognify]
+2026-12-15T21:13:47.275148 [INFO    ] Pipeline item started: `b7918dc4-1f50-5c42-b4f0-775f6246bc38` [run_tasks_with_telemetry()]
+2026-12-15T21:13:47.275254 [INFO    ] Coroutine task started: `classify_documents` [run_tasks_base]
+2026-12-15T21:13:47.275468 [INFO    ] Async Generator task started: `extract_chunks_from_documents` [run_tasks_base]
+2026-12-15T21:13:47.371502 [INFO    ] Coroutine task started: `find_indexed_chunks` [run_tasks_base]
+2026-12-15T21:13:47.434240 [INFO    ] 1 of 1 chunk(s) are already indexed and will not be embedded again. [find_indexed_chunks]
+2026-12-15T21:13:47.434441 [INFO    ] Coroutine task started: `extract_graph_and_summarize` [run_tasks_base]
+2026-12-15T21:13:52.931103 [WARNING ] Timestamp '3 years' is not a normalized time string; kept as an entity [expand_with_nodes_and_edges]
+2026-12-15T21:13:52.938531 [INFO    ] Coroutine task started: `add_data_points` [run_tasks_base]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:13:54.311560 [INFO    ] Coroutine task completed: `add_data_points` [run_tasks_base]
+2026-12-15T21:13:54.311698 [INFO    ] Coroutine task completed: `extract_graph_and_summarize` [run_tasks_base]
+2026-12-15T21:13:54.311800 [INFO    ] Coroutine task completed: `find_indexed_chunks` [run_tasks_base]
+2026-12-15T21:13:54.311894 [INFO    ] Async Generator task completed: `extract_chunks_from_documents` [run_tasks_base]
+2026-12-15T21:13:54.311983 [INFO    ] Coroutine task completed: `classify_documents` [run_tasks_base]
+2026-12-15T21:13:54.312081 [INFO    ] Pipeline item completed: `b7918dc4-1f50-5c42-b4f0-775f6246bc38` [run_tasks_with_telemetry()]
+2026-12-15T21:13:54.392427 [INFO    ] Dataset 'e2e_check' memory is fully built: entities and relationships extracted for 1 item(s) in this run. Previously completed items stay searchable. Chunk and graph searches answer. [cognify]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:13:56.787607 [WARNING ] No nodes found in the database [cognee.shared.logging_utils]
+2026-12-15T21:13:56.827822 [INFO    ] Neighborhood retrieval (1-hop): 10 nodes and 15 edges in 0.02s [cognee.shared.logging_utils]
+2026-12-15T21:13:56.866066 [INFO    ] Neighborhood retrieval (1-hop): 1 nodes and 0 edges in 0.02s [cognee.shared.logging_utils]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:13:58.453380 [INFO    ] recall: 1 results across sources=['graph'] (session=-) [recall]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:14:00.327435 [WARNING ] No nodes found in the database [cognee.shared.logging_utils]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:14:00.353110 [INFO    ] Neighborhood retrieval (1-hop): 10 nodes and 15 edges in 0.01s [cognee.shared.logging_utils]
+2026-12-15T21:14:00.379177 [INFO    ] Neighborhood retrieval (1-hop): 1 nodes and 0 edges in 0.01s [cognee.shared.logging_utils]
+2026-12-15T21:14:00.380363 [INFO    ] Neighborhood retrieval (1-hop): 10 nodes and 15 edges in 0.01s [cognee.shared.logging_utils]
+2026-12-15T21:14:00.401520 [INFO    ] Neighborhood retrieval (1-hop): 1 nodes and 0 edges in 0.01s [cognee.shared.logging_utils]
+HTTP Request: POST https://api.aisa.one/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15T21:14:01.940621 [INFO    ] recall: 1 results across sources=['graph'] (session=-) [recall]

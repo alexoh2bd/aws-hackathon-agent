@@ -2,9 +2,13 @@
 
     python3 dashboard/export_runs.py baseline=jobs/baseline-daytona-sonnet cognee=jobs/cognee-daytona-sonnet
     python3 dashboard/export_runs.py --task 'contracts-commercial-*' baseline=... cognee=...
+    python3 dashboard/export_runs.py --allow-ungraded --keep-existing baseline=... cognee=...
 
 Each ARM=DIR pair names an arm and a folder that holds Harbor job runs. For every task found (or
-only those matching --task), the newest graded trial of each arm is exported. The output keeps numbers, tool names, rubric
+only those matching --task), the newest graded trial of each arm is exported. With --allow-ungraded,
+a task/arm that has no graded trial falls back to its newest trial whose agent finished (it is
+exported with no score). With --keep-existing, runs already in the output file are kept for any
+task/arm this export does not cover. The output keeps numbers, tool names, rubric
 results and the judge's reasoning; it never copies transcripts, tool arguments or tool output,
 and it refuses to write if anything that looks like an API key slipped through.
 Standard library only. Writes a .js file (window.RUNS = ...) so index.html works from file://.
@@ -100,6 +104,7 @@ def load_trial(result_path: Path, arm: str) -> dict:
         "arm": arm,
         "task": r["task_name"].split("/")[-1],
         "trial": r["trial_name"],
+        "agent": (r.get("agent_info") or {}).get("name"),
         "model": ((r.get("config") or {}).get("agent") or {}).get("model_name"),
         "started_at": r.get("started_at"),
         "reward": rewards.get("reward"),
@@ -121,20 +126,43 @@ def load_trial(result_path: Path, arm: str) -> dict:
     }
 
 
-def newest_trials(root: Path, task_glob: str) -> dict[str, Path]:
-    """Newest graded trial per task under root, keyed by task name."""
-    best: dict[str, tuple[str, Path]] = {}
+def newest_trials(root: Path, task_glob: str, allow_ungraded: bool = False) -> dict[str, Path]:
+    """Newest graded trial per task under root, keyed by task name.
+
+    With allow_ungraded, a task with no graded trial gets its newest trial that has an agent
+    trajectory instead (the agent ran, grading did not finish).
+    """
+    graded: dict[str, tuple[str, Path]] = {}
+    ungraded: dict[str, tuple[str, Path]] = {}
     for path in root.rglob("result.json"):
         if "__" not in path.parent.name:
             continue
         data = json.loads(path.read_text())
         task = (data.get("task_name") or "").split("/")[-1]
-        if not fnmatch.fnmatch(task, task_glob) or not (data.get("verifier_result") or {}).get("rewards"):
+        if not fnmatch.fnmatch(task, task_glob):
+            continue
+        if (data.get("verifier_result") or {}).get("rewards"):
+            best = graded
+        elif allow_ungraded and (path.parent / "agent" / "trajectory.json").is_file():
+            best = ungraded
+        else:
             continue
         key = data.get("started_at") or ""
         if task not in best or key > best[task][0]:
             best[task] = (key, path)
-    return {task: path for task, (_, path) in best.items()}
+    merged = {**ungraded, **graded}
+    return {task: path for task, (_, path) in merged.items()}
+
+
+def existing_runs(output: Path) -> list[dict]:
+    """Runs already written to a data.js file, or [] if there is none."""
+    if not output.is_file():
+        return []
+    text = output.read_text().strip()
+    prefix = "window.RUNS = "
+    if not text.startswith(prefix):
+        sys.exit(f"--keep-existing: {output} does not start with {prefix!r}")
+    return json.loads(text[len(prefix):].rstrip(";")).get("runs", [])
 
 
 def main() -> None:
@@ -142,19 +170,32 @@ def main() -> None:
     p.add_argument("arms", nargs="+", help="ARM=DIR pairs, e.g. baseline=jobs/baseline-daytona-sonnet")
     p.add_argument("--task", default="*", help="task name or glob, e.g. 'contracts-commercial-*' (default: all)")
     p.add_argument("-o", "--output", default=str(Path(__file__).with_name("data.js")))
+    p.add_argument("--allow-ungraded", action="store_true",
+                   help="if a task/arm has no graded trial, export its newest trial whose agent finished, unscored")
+    p.add_argument("--keep-existing", action="store_true",
+                   help="keep runs already in the output file for task/arm pairs this export does not cover")
     args = p.parse_args()
 
     runs = []
     for pair in args.arms:
         arm, _, folder = pair.partition("=")
-        found = newest_trials(Path(folder), args.task)
+        found = newest_trials(Path(folder), args.task, args.allow_ungraded)
         if not found:
-            print(f"{arm}: no graded trial matching {args.task!r} under {folder}", file=sys.stderr)
+            print(f"{arm}: no {'' if args.allow_ungraded else 'graded '}trial matching {args.task!r} under {folder}",
+                  file=sys.stderr)
         for task, path in sorted(found.items()):
-            runs.append(load_trial(path, arm))
-            print(f"{arm}: {task} <- {path.parent}", file=sys.stderr)
+            run = load_trial(path, arm)
+            runs.append(run)
+            note = "" if run["reward"] is not None else f" (not graded: {run['error'] or 'no reward'})"
+            print(f"{arm}: {task} <- {path.parent}{note}", file=sys.stderr)
     if not runs:
         sys.exit("nothing to export")
+    if args.keep_existing:
+        covered = {(r["task"], r["arm"]) for r in runs}
+        kept = [r for r in existing_runs(Path(args.output)) if (r["task"], r["arm"]) not in covered]
+        for r in kept:
+            print(f"{r['arm']}: {r['task']} kept from {args.output}", file=sys.stderr)
+        runs = runs + kept
 
     payload = json.dumps({"exported_at": datetime.now().astimezone().isoformat(timespec="seconds"), "runs": runs}, indent=1)
     if KEY_PATTERN.search(payload):

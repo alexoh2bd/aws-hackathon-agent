@@ -106,14 +106,16 @@
 
   <section class="card">
     <h2>Reasoning time against context size, per agent turn</h2>
-    <p class="note" style="margin:-6px 0 10px">Each dot is one Claude turn: the tokens it read (x) and the seconds since its previous turn, model plus tool time (y). Points appear as the replay reaches them.</p>
+    <p class="note" style="margin:-6px 0 4px">Each point is one agent turn: the tokens it read (x) and the seconds since its previous turn, model plus tool time (y). Each run's turns are joined in order, so the two runs overlap on the same axes. Points appear as the replay reaches them.</p>
+    <p class="note" style="margin:0 0 10px">Task: <b class="chart-task"></b> · click a task above to switch</p>
     <div class="legend" id="legend-scatter"></div>
     <div class="chart-wrap"><svg id="scatter" viewBox="0 0 1100 340" role="img" aria-label="Seconds per turn against prompt tokens"></svg><div class="tip" id="tip-scatter"></div></div>
   </section>
 
   <section class="card">
     <h2>Tokens processed over the run</h2>
-    <p class="note" style="margin:-6px 0 10px">Cumulative tokens Claude read (input, including cached), against minutes since the agent started.</p>
+    <p class="note" style="margin:-6px 0 4px">Cumulative tokens the agent read (input, including cached), against minutes since the agent started. Both runs share the axes.</p>
+    <p class="note" style="margin:0 0 10px">Task: <b class="chart-task"></b> · click a task above to switch</p>
     <div class="legend" id="legend-line"></div>
     <div class="chart-wrap"><svg id="line" viewBox="0 0 1100 300" role="img" aria-label="Cumulative tokens against minutes"></svg><div class="tip" id="tip-line"></div></div>
     <details><summary>Show the per-turn data as a table</summary><div id="turn-table"></div></details>
@@ -142,10 +144,15 @@
   const runs = data.map((r) => ({ ...r, total: r.phases.reduce((a, p) => a + p.seconds, 0) }));
   const longest = Math.max(1, ...runs.map((r) => r.total));
   const speed = longest / REPLAY_SECONDS;
+  const graded = (r) => r.reward != null;   // a run whose grading failed is exported with reward null
+  const runOf = (task, arm) => runs.find((x) => x.task === task && x.arm === arm);
+  // The charts overlay the arms of one task: the first task with both arms, until another is clicked.
+  let chartTask = taskNames.find((t) => tasks[t].baseline && tasks[t].cognee) || taskNames[0];
 
   const any = data[0];
+  const agents = [...new Set(data.map((r) => (r.agent ? r.agent + " with " : "") + (r.model || "unknown model")))];
   $("subtitle").textContent = any
-    ? `Harvey LAB task · agent: Claude Code with ${any.model || "Claude"} · judge: gpt-5.4 · sandboxes: Daytona`
+    ? `Harvey LAB ${taskNames.length > 1 ? "tasks" : "task"} · agent: ${agents.join(" / ")} · judge: gpt-5.4 · sandboxes: Daytona`
     : "No runs exported yet: run dashboard/export_runs.py";
   $("replay-note").textContent = data.length
     ? `Replay of recorded runs, sped up ${Math.round(speed)}×. Every number on this page comes from the recorded trial files.`
@@ -180,7 +187,7 @@
     const summary = document.createElement("div");
     summary.className = "summary";
     card.appendChild(summary);
-    cards[task] = { summary, shown: false };
+    cards[task] = { summary, shown: false, el: card };
     card.addEventListener("click", () => openDetail(task, card));
     $("tasks").appendChild(card);
   }
@@ -192,7 +199,7 @@
     }).join("")}</div></div>`;
     const agentSec = (r) => r.phases.find((p) => p.key === "agent_execution").seconds;
     return [
-      per("Score", (r) => `<b>${(r.reward ?? 0).toFixed(3)}</b> · ${r.passed}/${r.n_criteria}`),
+      per("Score", (r) => graded(r) ? `<b>${r.reward.toFixed(3)}</b> · ${r.passed}/${r.n_criteria}` : "not graded"),
       per("Agent time", (r) => fmtMin(agentSec(r))),
       per("Turns", (r) => fmtInt(r.turns)),
       per("Tokens read", (r) => fmtK(r.tokens_in)),
@@ -243,9 +250,11 @@
       const st = stateAt(run, t);
       const steps = visibleSteps(run, t);
       if (st.phase === "done" && simT > 0) {
-        L.phase.innerHTML = `Done · <b>${(run.reward ?? 0).toFixed(3)}</b> (${run.passed}/${run.n_criteria} criteria)`;
+        L.phase.innerHTML = graded(run)
+          ? `Done · <b>${run.reward.toFixed(3)}</b> (${run.passed}/${run.n_criteria} criteria)`
+          : `Done · <b>not graded</b> (${esc(run.error || "no reward file")})`;
       } else {
-        L.phase.textContent = simT === 0 ? "Queued" : st.label + (st.phase === "verifier" ? ` ${run.n_criteria} criteria` : "");
+        L.phase.textContent = simT === 0 ? "Queued" : st.label + (st.phase === "verifier" && run.n_criteria ? ` ${run.n_criteria} criteria` : "");
       }
       L.turn.textContent = steps.length;
       L.tok.textContent = fmtK(steps.reduce((a, s) => a + s.prompt_tokens, 0));
@@ -267,8 +276,9 @@
     $("overall-fill").style.width = overall.toFixed(1) + "%";
     $("overall-pct").textContent = Math.floor(overall) + "%";
     $("overall-label").textContent = simT === 0 ? "Ready" : overall >= 100 ? "All runs complete" : "Running";
-    drawCharts(simT === 0 && !finished ? -1 : simT);
+    drawCharts(chartT());
   }
+  const chartT = () => simT === 0 && !finished ? -1 : simT;
 
   function frame(now) {
     if (!lastFrame) lastFrame = now;
@@ -295,11 +305,12 @@
   // ----- Detail panel -----
   function openDetail(task, card, scroll = true) {
     document.querySelectorAll(".task").forEach((c) => c.classList.toggle("selected", c === card));
+    if (task !== chartTask) { chartTask = task; drawCharts(chartT()); renderTurnTable(); }
     const b = tasks[task].baseline, c = tasks[task].cognee;
     const rows = [
-      ["Score (criteria pass rate)", (r) => r.reward, (v) => v == null ? "–" : v.toFixed(3), true],
-      ["Criteria passed", (r) => r.passed, (v, r) => `${v} / ${r.n_criteria}`, true],
-      ["All criteria passed", (r) => r.all_pass, (v) => v ? "yes" : "no", false],
+      ["Score (criteria pass rate)", (r) => r.reward, (v) => v == null ? "not graded" : v.toFixed(3), true],
+      ["Criteria passed", (r) => graded(r) ? r.passed : null, (v, r) => v == null ? "–" : `${v} / ${r.n_criteria}`, true],
+      ["All criteria passed", (r) => graded(r) ? r.all_pass : null, (v) => v == null ? "–" : v ? "yes" : "no", false],
       ["Agent time", (r) => r.phases.find((p) => p.key === "agent_execution").seconds, fmtMin, false],
       ["Setup time", (r) => r.phases.find((p) => p.key === "agent_setup").seconds, fmtMin, false],
       ["Agent turns", (r) => r.turns, fmtInt, false],
@@ -345,7 +356,9 @@
     };
     html += `<div class="grid2" style="margin-top:18px"><div><h2>Criteria where the two runs disagree (${differ.length})</h2>
       <div class="crit note"><span>ID</span><span>Criterion</span><span>Without</span><span>With</span></div>
-      ${differ.length ? differ.map(critRow).join("") : `<p class="note">${b && c ? "None: both runs passed and failed the same criteria." : "Needs both runs."}</p>`}</div>
+      ${differ.length ? differ.map(critRow).join("") : `<p class="note">${b && c && graded(b) && graded(c) ? "None: both runs passed and failed the same criteria."
+        : b && c ? `Needs both runs graded: ${esc([b, c].filter((r) => !graded(r)).map((r) => ARMS.find((a) => a.key === r.arm).label).join(" and "))} was not graded (${esc([b, c].find((r) => !graded(r)).error || "no reward file")}).`
+        : "Needs both runs."}</p>`}</div>
       <div><h2>Other failed criteria (${failed.length})</h2>
       <div class="crit note"><span>ID</span><span>Criterion</span><span>Without</span><span>With</span></div>
       ${failed.map(critRow).join("") || `<p class="note">None.</p>`}</div></div>`;
@@ -357,10 +370,13 @@
   // ----- Charts (hand-drawn SVG) -----
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
-  const niceMax = (v) => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
-  const armsPresent = ARMS.filter((a) => runs.some((r) => r.arm === a.key));
-  const legend = (id) => { $(id).innerHTML = armsPresent.map((a) => `<span><span class="swatch" style="background:${a.color}"></span>${a.label}</span>`).join(""); };
-  legend("legend-scatter"); legend("legend-line");
+  // Axis maxima that split into four even ticks without leaving half the plot empty.
+  const NICE = [1, 1.2, 1.6, 2, 2.4, 3.2, 4, 4.8, 6, 8, 10];
+  const niceMax = (v) => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); return NICE.find((n) => n * p >= v) * p; };
+  // The runs drawn: every arm recorded for the selected task, in the fixed ARMS order.
+  const chartRuns = () => ARMS.map((arm) => ({ arm, r: runOf(chartTask, arm.key) })).filter((x) => x.r);
+  const legend = (id, items) => { $(id).innerHTML = items.map(({ arm }) => `<span><span class="swatch" style="background:${arm.color}"></span>${arm.label}</span>`).join(""); };
+  const linePath = (pts, X, Y) => pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
 
   function axes(svg, W, H, m, xMax, yMax, xFmt, yFmt, xLabel, yLabel) {
     const g = el("g", { class: "axis" }, svg);
@@ -377,46 +393,63 @@
 
   function drawCharts(t) {
     const show = (r) => t < 0 ? [] : visibleSteps(r, t >= longest ? Infinity : Math.min(t, r.total));
-    // Scatter: prompt tokens vs seconds per turn
+    const drawn = chartRuns();
+    legend("legend-scatter", drawn); legend("legend-line", drawn);
+    document.querySelectorAll(".chart-task").forEach((e) => { e.textContent = chartTask || "none"; });
+    // Per-turn lines: prompt tokens vs seconds per turn, one line per arm, joined in turn order.
+    // Axes are fixed to the whole of both runs so the lines grow into place during the replay.
     {
       const svg = $("scatter"); svg.innerHTML = "";
       const W = 1100, H = 340, m = { l: 64, r: 20, t: 12, b: 44 };
-      const allSteps = runs.flatMap((r) => r.steps);
+      const allSteps = drawn.flatMap(({ r }) => r.steps);
       const xMax = niceMax(Math.max(1, ...allSteps.map((s) => s.prompt_tokens)));
       const yMax = niceMax(Math.max(1, ...allSteps.map((s) => s.dt || 0)));
       axes(svg, W, H, m, xMax, yMax, fmtK, (v) => Math.round(v) + "s", "tokens read in the turn (context size)", "seconds per turn");
       const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
-      for (const arm of armsPresent) {
-        const r = runs.find((x) => x.arm === arm.key);
-        show(r).forEach((s, i) => {
-          if (s.dt == null) return;
-          el("circle", { cx: X(s.prompt_tokens), cy: Y(s.dt), r: 5, fill: arm.hex, stroke: "#191919", "stroke-width": 2 }, svg);
-          const hit = el("circle", { cx: X(s.prompt_tokens), cy: Y(s.dt), r: 11, fill: "transparent" }, svg);
-          hit.addEventListener("mouseenter", () => tip("tip-scatter", hit,
-            `<b>${arm.label}</b>, turn ${i + 1}<br>${fmtInt(s.prompt_tokens)} tokens read · ${s.dt.toFixed(1)} s<br>${s.thinking_tokens ? fmtInt(s.thinking_tokens) + " thinking tokens · " : ""}${esc(s.tools.join(", ") || "no tool")}${s.cognee.length ? " · Cognee " + s.cognee.join(", ") : ""}`));
-          hit.addEventListener("mouseleave", () => $("tip-scatter").style.display = "none");
-        });
+      const series = drawn.map(({ arm, r }) => ({ arm, r, steps: show(r).filter((s) => s.dt != null) }));
+      // All lines first, then all markers, so neither run's line hides the other's points.
+      for (const { arm, steps } of series) {
+        if (steps.length < 2) continue;
+        el("path", { d: linePath(steps.map((s) => [s.prompt_tokens, s.dt]), X, Y), fill: "none", stroke: arm.hex,
+                     "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      }
+      for (const { arm, steps } of series) for (const s of steps)
+        el("circle", { cx: X(s.prompt_tokens), cy: Y(s.dt), r: 4, fill: arm.hex, stroke: "#191919", "stroke-width": 2 }, svg);
+      for (const { arm, r, steps } of series) for (const s of steps) {
+        const hit = el("circle", { cx: X(s.prompt_tokens), cy: Y(s.dt), r: 11, fill: "transparent" }, svg);
+        hit.addEventListener("mouseenter", () => tip("tip-scatter", hit,
+          `<b>${arm.label}</b>, turn ${r.steps.indexOf(s) + 1}<br>${fmtInt(s.prompt_tokens)} tokens read · ${s.dt.toFixed(1)} s<br>${s.thinking_tokens ? fmtInt(s.thinking_tokens) + " thinking tokens · " : ""}${esc(s.tools.join(", ") || "no tool")}${s.cognee.length ? " · Cognee " + s.cognee.join(", ") : ""}`));
+        hit.addEventListener("mouseleave", () => $("tip-scatter").style.display = "none");
       }
     }
-    // Line: cumulative tokens vs agent minutes
+    // Line: cumulative tokens vs agent minutes, one line per arm on shared axes
     {
       const svg = $("line"); svg.innerHTML = "";
-      const W = 1100, H = 300, m = { l: 64, r: 110, t: 12, b: 44 };
-      const xMax = niceMax(Math.max(1, ...runs.map((r) => r.phases.find((p) => p.key === "agent_execution").seconds / 60)));
-      const yMax = niceMax(Math.max(1, ...runs.map((r) => r.steps.reduce((a, s) => a + s.prompt_tokens, 0))));
+      const W = 1100, H = 300, m = { l: 64, r: 150, t: 12, b: 44 };
+      const xMax = niceMax(Math.max(1, ...drawn.map(({ r }) => r.phases.find((p) => p.key === "agent_execution").seconds / 60)));
+      const yMax = niceMax(Math.max(1, ...drawn.map(({ r }) => r.steps.reduce((a, s) => a + s.prompt_tokens, 0))));
       axes(svg, W, H, m, xMax, yMax, (v) => v.toFixed(v < 10 ? 1 : 0) + " min", fmtK, "minutes since the agent started", "tokens read, cumulative");
       const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
-      const series = [];
-      for (const arm of armsPresent) {
-        const r = runs.find((x) => x.arm === arm.key);
+      const series = [], ends = [];
+      for (const { arm, r } of drawn) {
         let cum = 0;
         const pts = [[0, 0], ...show(r).map((s) => [s.t / 60, (cum += s.prompt_tokens)])];
         series.push({ arm, pts });
         if (pts.length < 2) continue;
-        el("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" "),
-                     fill: "none", stroke: arm.hex, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+        el("path", { d: linePath(pts, X, Y), fill: "none", stroke: arm.hex, "stroke-width": 2,
+                     "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
         const last = pts[pts.length - 1];
-        el("text", { x: X(last[0]) + 8, y: Y(last[1]) + 4, fill: "#efefef", "font-size": 12 }, svg).textContent = `${arm.label} ${fmtK(last[1])}`;
+        ends.push({ arm, x: X(last[0]), y: Y(last[1]), ly: Y(last[1]) + 4, v: last[1] });
+      }
+      // End dots, then end labels nudged apart where the lines finish close together.
+      ends.sort((a, b) => a.ly - b.ly);
+      for (let i = 1; i < ends.length; i++) {
+        const prev = ends[i - 1], cur = ends[i];
+        if (Math.abs(cur.x - prev.x) < 170 && cur.ly - prev.ly < 16) cur.ly = prev.ly + 16;
+      }
+      for (const e of ends) {
+        el("circle", { cx: e.x, cy: e.y, r: 4, fill: e.arm.hex, stroke: "#191919", "stroke-width": 2 }, svg);
+        el("text", { x: e.x + 10, y: e.ly, fill: "#efefef", "font-size": 12 }, svg).textContent = `${e.arm.label} ${fmtK(e.v)}`;
       }
       const hair = el("line", { y1: m.t, y2: H - m.b, stroke: "#666", "stroke-width": 1, visibility: "hidden" }, svg);
       const zone = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
@@ -443,13 +476,16 @@
     t.style.left = (b.left - box.left + 16) + "px"; t.style.top = (b.top - box.top - 8) + "px";
   }
 
-  // Accessible table view of every turn.
-  $("turn-table").innerHTML = `<table><tr><th>Run</th><th class="num">Turn</th><th class="num">Minute</th><th class="num">Seconds</th><th class="num">Tokens read</th><th class="num">Thinking</th><th>Tools</th></tr>${
-    runs.flatMap((r) => r.steps.map((s, i) => `<tr><td>${esc(ARMS.find((a) => a.key === r.arm)?.label || r.arm)}</td><td class="num">${i + 1}</td><td class="num">${s.t == null ? "–" : (s.t / 60).toFixed(1)}</td><td class="num">${s.dt == null ? "–" : s.dt.toFixed(1)}</td><td class="num">${fmtInt(s.prompt_tokens)}</td><td class="num">${fmtInt(s.thinking_tokens)}</td><td>${esc([...s.tools, ...s.cognee.map((c) => "cognee " + c)].join(", "))}</td></tr>`)).join("")}</table>`;
+  // Accessible table view of every turn the charts show (the selected task's runs).
+  function renderTurnTable() {
+    $("turn-table").innerHTML = `<table><tr><th>Run</th><th class="num">Turn</th><th class="num">Minute</th><th class="num">Seconds</th><th class="num">Tokens read</th><th class="num">Thinking</th><th>Tools</th></tr>${
+      chartRuns().flatMap(({ arm, r }) => r.steps.map((s, i) => `<tr><td>${esc(arm.label)}</td><td class="num">${i + 1}</td><td class="num">${s.t == null ? "–" : (s.t / 60).toFixed(1)}</td><td class="num">${s.dt == null ? "–" : s.dt.toFixed(1)}</td><td class="num">${fmtInt(s.prompt_tokens)}</td><td class="num">${fmtInt(s.thinking_tokens)}</td><td>${esc([...s.tools, ...s.cognee.map((c) => "cognee " + c)].join(", "))}</td></tr>`)).join("")}</table>`;
+  }
 
   if (location.hash === "#end" && data.length) { simT = longest; finished = true; $("start").textContent = "▶ Replay"; }
+  renderTurnTable();
   render();
-  if (taskNames.length === 1) openDetail(taskNames[0], document.querySelector(".task"), false);
+  if (chartTask) openDetail(chartTask, cards[chartTask].el, false);
 })();
 </script>
 </body>
