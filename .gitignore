@@ -1,3 +1,6 @@
 .env
 .claude
 tasks/
+
+__pycache__/
+jobs/
