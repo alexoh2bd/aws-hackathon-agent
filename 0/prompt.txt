@@ -1,0 +1,1 @@
+first file from the "Not built yet" list, or a short .env.example with the variable names from the README
