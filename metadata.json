@@ -3,7 +3,7 @@
   "checkpoint_id": "01M9XT8SQ97MDDRXCY29VCKXQ2",
   "strategy": "manual-commit",
   "branch": "cogneetasks",
-  "checkpoints_count": 10,
+  "checkpoints_count": 12,
   "files_touched": [
     "README.md",
     "cognee_agent.py",
@@ -26,24 +26,31 @@
       "compact_transcript": "/1/transcript.jsonl",
       "content_hash": "/1/content_hash.txt",
       "prompt": "/1/prompt.txt"
+    },
+    {
+      "metadata": "/2/metadata.json",
+      "transcript": "/2/full.jsonl",
+      "compact_transcript": "/2/transcript.jsonl",
+      "content_hash": "/2/content_hash.txt",
+      "prompt": "/2/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 77,
-    "cache_creation_tokens": 119915,
-    "cache_read_tokens": 8802810,
-    "output_tokens": 36005,
-    "api_call_count": 38
+    "input_tokens": 113,
+    "cache_creation_tokens": 139577,
+    "cache_read_tokens": 14458998,
+    "output_tokens": 49218,
+    "api_call_count": 56
   },
   "redaction": {
-    "replacements": 208,
+    "replacements": 349,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
       "credential_key": 0,
-      "credential_value": 186,
+      "credential_value": 253,
       "credentialed_uri": 0,
-      "entropy": 22,
+      "entropy": 96,
       "key_context": 0,
       "provider_token": 0,
       "shell_stdin": 0
