@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognee memory on Harvey LAB: run replay</title>
+<style>
+  :root {
+    --page: #111111;
+    --surface-1: #191919;
+    --surface-2: #222222;
+    --grid: #2e2e2e;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --series-cognee: #338ced;   /* categorical slot 1 (dark) */
+    --series-baseline: #e76624; /* categorical slot 2 (dark) */
+    --good: #0aac23;
+    --critical: #dc3c3d;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text-primary);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  .card { background: var(--surface-1); border-radius: var(--radius); padding: 18px 20px; margin-top: 18px; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+  .primary { background: var(--text-primary); color: #111; font-weight: 600; }
+  .primary:disabled { opacity: .45; cursor: default; }
+  .ghost { background: var(--surface-2); color: var(--text-primary); }
+  .note { color: var(--text-secondary); font-size: 13px; }
+  .overall { flex: 1; min-width: 220px; }
+  .bar { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; border-radius: 5px; transition: width .12s linear; }
+  .bar.overall-bar > div { background: var(--text-primary); }
+  .pct { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 48px; text-align: right; }
+
+  .task { cursor: pointer; border: 1px solid transparent; transition: border-color .15s; }
+  .task:hover, .task.selected { border-color: #444; }
+  .task-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .task-name { font-weight: 600; }
+  .lane { display: grid; grid-template-columns: 140px 1fr 56px; gap: 6px 14px; align-items: center; margin-top: 14px; }
+  .lane-label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .lane-status { grid-column: 2 / 4; display: flex; gap: 18px; flex-wrap: wrap; color: var(--text-secondary);
+                 font-size: 13px; font-variant-numeric: tabular-nums; }
+  .lane-status b { color: var(--text-primary); font-weight: 600; }
+  .recall-pulse { animation: pulse .6s ease-out; }
+  @keyframes pulse { from { color: var(--series-cognee); transform: scale(1.15); } to { transform: scale(1); } }
+  .missing { color: var(--text-secondary); font-style: italic; }
+  .summary { display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--grid); }
+  .summary.show { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; animation: fadein .4s ease-out; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .stat { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
+  .stat .k { color: var(--text-secondary); font-size: 12px; }
+  .stat .v { font-size: 15px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .stat .v span { display: block; }
+
+  .detail { display: none; }
+  .detail.open { display: block; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 500; font-size: 13px; }
+  td.num { text-align: right; }
+  .delta { color: var(--text-secondary); font-size: 13px; }
+  .crit { display: grid; grid-template-columns: 70px 1fr 90px 90px; gap: 4px 12px; padding: 8px 0;
+          border-bottom: 1px solid var(--grid); font-size: 14px; }
+  .crit .why { grid-column: 2 / 5; color: var(--text-secondary); font-size: 13px; }
+  .pass { color: var(--good); } .fail { color: var(--critical); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .chart-wrap { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis text { fill: var(--text-secondary); font-size: 11px; }
+  .axis line, .axis path { stroke: var(--grid); }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .tip { position: absolute; pointer-events: none; background: #000; border: 1px solid #444; border-radius: 6px;
+         padding: 6px 9px; font-size: 12px; white-space: nowrap; display: none; z-index: 5; }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Does graph memory change how Claude works a legal task?</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <section class="card controls">
+    <button class="primary" id="start">▶ Start run</button>
+    <button class="ghost" id="reset">Reset</button>
+    <div class="overall">
+      <div class="note" id="overall-label">Ready</div>
+      <div class="bar overall-bar"><div id="overall-fill"></div></div>
+    </div>
+    <div class="pct" id="overall-pct">0%</div>
+    <div class="note" style="flex-basis:100%" id="replay-note"></div>
+  </section>
+
+  <section id="tasks"></section>
+
+  <section class="card detail" id="detail"></section>
+
+  <section class="card">
+    <h2>Reasoning time against context size, per agent turn</h2>
+    <p class="note" style="margin:-6px 0 10px">Each dot is one Claude turn: the tokens it read (x) and the seconds since its previous turn, model plus tool time (y). Points appear as the replay reaches them.</p>
+    <div class="legend" id="legend-scatter"></div>
+    <div class="chart-wrap"><svg id="scatter" viewBox="0 0 1100 340" role="img" aria-label="Seconds per turn against prompt tokens"></svg><div class="tip" id="tip-scatter"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Tokens processed over the run</h2>
+    <p class="note" style="margin:-6px 0 10px">Cumulative tokens Claude read (input, including cached), against minutes since the agent started.</p>
+    <div class="legend" id="legend-line"></div>
+    <div class="chart-wrap"><svg id="line" viewBox="0 0 1100 300" role="img" aria-label="Cumulative tokens against minutes"></svg><div class="tip" id="tip-line"></div></div>
+    <details><summary>Show the per-turn data as a table</summary><div id="turn-table"></div></details>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const ARMS = [
+    { key: "baseline", label: "Without Cognee", color: "var(--series-baseline)", hex: "#e76624" },
+    { key: "cognee", label: "With Cognee", color: "var(--series-cognee)", hex: "#338ced" },
+  ];
+  const REPLAY_SECONDS = 24;               // the longest recorded run is compressed to this
+  const data = (window.RUNS && window.RUNS.runs) || [];
+  const $ = (id) => document.getElementById(id);
+  const fmtInt = (n) => n == null ? "–" : Math.round(n).toLocaleString("en-US");
+  const fmtK = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
+  const fmtMin = (s) => s == null ? "–" : (s / 60).toFixed(1) + " min";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Group runs by task; one run per arm per task.
+  const tasks = {};
+  for (const r of data) (tasks[r.task] ||= {})[r.arm] = r;
+  const taskNames = Object.keys(tasks);
+  const runs = data.map((r) => ({ ...r, total: r.phases.reduce((a, p) => a + p.seconds, 0) }));
+  const longest = Math.max(1, ...runs.map((r) => r.total));
+  const speed = longest / REPLAY_SECONDS;
+
+  const any = data[0];
+  $("subtitle").textContent = any
+    ? `Harvey LAB task · agent: Claude Code with ${any.model || "Claude"} · judge: gpt-5.4 · sandboxes: Daytona`
+    : "No runs exported yet: run dashboard/export_runs.py";
+  $("replay-note").textContent = data.length
+    ? `Replay of recorded runs, sped up ${Math.round(speed)}×. Every number on this page comes from the recorded trial files.`
+    : "";
+
+  // ----- Task cards with one lane per arm -----
+  const lanes = {};  // `${task}|${arm}` -> elements
+  const cards = {};  // task -> summary strip
+  for (const task of taskNames) {
+    const card = document.createElement("div");
+    card.className = "card task";
+    card.innerHTML = `<div class="task-head"><div class="task-name">${esc(task)}</div><div class="note">Click for statistics</div></div>`;
+    for (const arm of ARMS) {
+      const run = tasks[task][arm.key];
+      const lane = document.createElement("div");
+      lane.className = "lane";
+      lane.innerHTML = `
+        <div class="lane-label"><span class="swatch" style="background:${arm.color}"></span>${arm.label}</div>
+        <div class="bar"><div style="background:${arm.color}"></div></div>
+        <div class="pct">${run ? "0%" : "–"}</div>
+        <div class="lane-status">${run ? `<span class="phase">Queued</span><span>turn <b class="turn">0</b>/${run.turns}</span>
+          <span>tokens read <b class="tok">0</b></span>${arm.key === "cognee" ? `<span>Cognee recalls <b class="rec">0</b></span>` : ""}`
+          : `<span class="missing">No run ${arm.key === "cognee" ? "with" : "without"} Cognee recorded for this task</span>`}</div>`;
+      card.appendChild(lane);
+      lanes[`${task}|${arm.key}`] = {
+        run: run && runs.find((x) => x === run || (x.task === run.task && x.arm === run.arm)),
+        fill: lane.querySelector(".bar > div"), pct: lane.querySelector(".pct"),
+        phase: lane.querySelector(".phase"), turn: lane.querySelector(".turn"),
+        tok: lane.querySelector(".tok"), rec: lane.querySelector(".rec"), lastRec: 0,
+      };
+    }
+    const summary = document.createElement("div");
+    summary.className = "summary";
+    card.appendChild(summary);
+    cards[task] = { summary, shown: false };
+    card.addEventListener("click", () => openDetail(task, card));
+    $("tasks").appendChild(card);
+  }
+
+  function summaryHtml(task) {
+    const per = (label, f) => `<div class="stat"><div class="k">${label}</div><div class="v">${ARMS.map((a) => {
+      const r = tasks[task][a.key];
+      return `<span><span class="swatch" style="display:inline-block;background:${a.color};margin-right:6px"></span>${r ? f(r) : "not run"}</span>`;
+    }).join("")}</div></div>`;
+    const agentSec = (r) => r.phases.find((p) => p.key === "agent_execution").seconds;
+    return [
+      per("Score", (r) => `<b>${(r.reward ?? 0).toFixed(3)}</b> · ${r.passed}/${r.n_criteria}`),
+      per("Agent time", (r) => fmtMin(agentSec(r))),
+      per("Turns", (r) => fmtInt(r.turns)),
+      per("Tokens read", (r) => fmtK(r.tokens_in)),
+      per("Cost", (r) => "$" + r.cost.toFixed(2)),
+      per("Cognee recalls", (r) => r.arm === "cognee" ? String(r.cognee_recall) : "–"),
+    ].join("") + `<div class="note" style="grid-column:1/-1">Click the task for the full comparison and the judged criteria.</div>`;
+  }
+
+  // ----- Replay -----
+  let simT = 0, timer = null, lastFrame = 0, finished = false;
+
+  function stateAt(run, t) {
+    let acc = 0;
+    for (const p of run.phases) {
+      if (t < acc + p.seconds) {
+        const into = t - acc;
+        const label = p.key === "agent_setup" && run.arm === "cognee" ? "Installing agent, loading documents into Cognee" : p.label;
+        return { phase: p.key, label, into };
+      }
+      acc += p.seconds;
+    }
+    return { phase: "done", label: "Done", into: 0 };
+  }
+  function agentElapsed(run, t) {
+    let acc = 0;
+    for (const p of run.phases) {
+      if (p.key === "agent_execution") return Math.max(0, Math.min(p.seconds, t - acc));
+      acc += p.seconds;
+    }
+    return 0;
+  }
+  function visibleSteps(run, t) {
+    const a = agentElapsed(run, t);
+    return run.steps.filter((s) => s.t != null && s.t <= a);
+  }
+
+  function render() {
+    let sum = 0, n = 0;
+    for (const key in lanes) {
+      const L = lanes[key];
+      if (!L.run) continue;
+      const run = L.run;
+      const t = Math.min(simT, run.total);
+      const pct = run.total ? (t / run.total) * 100 : 100;
+      sum += pct; n++;
+      L.fill.style.width = pct.toFixed(1) + "%";
+      L.pct.textContent = Math.floor(pct) + "%";
+      const st = stateAt(run, t);
+      const steps = visibleSteps(run, t);
+      if (st.phase === "done" && simT > 0) {
+        L.phase.innerHTML = `Done · <b>${(run.reward ?? 0).toFixed(3)}</b> (${run.passed}/${run.n_criteria} criteria)`;
+      } else {
+        L.phase.textContent = simT === 0 ? "Queued" : st.label + (st.phase === "verifier" ? ` ${run.n_criteria} criteria` : "");
+      }
+      L.turn.textContent = steps.length;
+      L.tok.textContent = fmtK(steps.reduce((a, s) => a + s.prompt_tokens, 0));
+      if (L.rec) {
+        const rec = steps.reduce((a, s) => a + s.cognee.filter((c) => c === "recall" || c === "search").length, 0);
+        L.rec.textContent = rec;
+        if (rec > L.lastRec) { L.rec.classList.remove("recall-pulse"); void L.rec.offsetWidth; L.rec.classList.add("recall-pulse"); }
+        L.lastRec = rec;
+      }
+    }
+    for (const task of taskNames) {
+      const C = cards[task];
+      const present = ARMS.map((a) => tasks[task][a.key]).filter(Boolean);
+      const done = simT > 0 && present.every((r) => simT >= r.phases.reduce((a, p) => a + p.seconds, 0));
+      if (done && !C.shown) { C.summary.innerHTML = summaryHtml(task); C.summary.classList.add("show"); C.shown = true; }
+      if (!done && C.shown) { C.summary.classList.remove("show"); C.shown = false; }
+    }
+    const overall = n ? sum / n : 0;
+    $("overall-fill").style.width = overall.toFixed(1) + "%";
+    $("overall-pct").textContent = Math.floor(overall) + "%";
+    $("overall-label").textContent = simT === 0 ? "Ready" : overall >= 100 ? "All runs complete" : "Running";
+    drawCharts(simT === 0 && !finished ? -1 : simT);
+  }
+
+  function frame(now) {
+    if (!lastFrame) lastFrame = now;
+    simT += ((now - lastFrame) / 1000) * speed;
+    lastFrame = now;
+    if (simT >= longest) { simT = longest; finished = true; render(); $("start").disabled = false; $("start").textContent = "▶ Replay"; timer = null; return; }
+    render();
+    timer = requestAnimationFrame(frame);
+  }
+  $("start").addEventListener("click", () => {
+    if (timer || !data.length) return;
+    simT = 0; finished = false; lastFrame = 0;
+    for (const k in lanes) lanes[k].lastRec = 0;
+    $("start").disabled = true; $("start").textContent = "Running…";
+    timer = requestAnimationFrame(frame);
+  });
+  $("reset").addEventListener("click", () => {
+    if (timer) cancelAnimationFrame(timer);
+    timer = null; simT = 0; finished = false;
+    $("start").disabled = false; $("start").textContent = "▶ Start run";
+    render();
+  });
+
+  // ----- Detail panel -----
+  function openDetail(task, card, scroll = true) {
+    document.querySelectorAll(".task").forEach((c) => c.classList.toggle("selected", c === card));
+    const b = tasks[task].baseline, c = tasks[task].cognee;
+    const rows = [
+      ["Score (criteria pass rate)", (r) => r.reward, (v) => v == null ? "–" : v.toFixed(3), true],
+      ["Criteria passed", (r) => r.passed, (v, r) => `${v} / ${r.n_criteria}`, true],
+      ["All criteria passed", (r) => r.all_pass, (v) => v ? "yes" : "no", false],
+      ["Agent time", (r) => r.phases.find((p) => p.key === "agent_execution").seconds, fmtMin, false],
+      ["Setup time", (r) => r.phases.find((p) => p.key === "agent_setup").seconds, fmtMin, false],
+      ["Agent turns", (r) => r.turns, fmtInt, false],
+      ["Tokens read (input)", (r) => r.tokens_in, fmtInt, false],
+      ["  of which cached", (r) => r.tokens_cached, fmtInt, false],
+      ["Tokens written (output)", (r) => r.tokens_out, fmtInt, false],
+      ["Thinking tokens", (r) => r.thinking_tokens, fmtInt, false],
+      ["Agent cost (USD)", (r) => r.cost, (v) => "$" + v.toFixed(2), false],
+      ["Cognee recalls", (r) => r.arm === "cognee" ? r.cognee_recall : null, (v) => v == null ? "–" : String(v), false],
+      ["Cognee remembers", (r) => r.arm === "cognee" ? r.cognee_remember : null, (v) => v == null ? "–" : String(v), false],
+    ];
+    const cell = (r, get, show) => r ? esc(show(get(r), r)) : `<span class="missing">not run</span>`;
+    let html = `<h2>${esc(task)}</h2><table><tr><th>Metric</th>${ARMS.map((a) =>
+      `<th class="num"><span class="swatch" style="display:inline-block;background:${a.color};margin-right:6px"></span>${a.label}</th>`).join("")}<th class="num">Difference</th></tr>`;
+    for (const [name, get, show] of rows) {
+      let d = "";
+      if (b && c) {
+        const vb = get(b), vc = get(c);
+        if (typeof vb === "number" && typeof vc === "number" && vb !== vc) {
+          const diff = vc - vb;
+          d = (diff > 0 ? "+" : "") + (Math.abs(diff) < 10 ? diff.toFixed(3).replace(/\.?0+$/, "") : fmtInt(diff));
+        }
+      }
+      html += `<tr><td>${esc(name)}</td><td class="num">${cell(b, get, show)}</td><td class="num">${cell(c, get, show)}</td><td class="num delta">${d}</td></tr>`;
+    }
+    html += `</table>`;
+
+    // Criteria: where the arms disagree first, then any failures.
+    const ids = new Map();
+    for (const r of [b, c].filter(Boolean)) for (const cr of r.criteria) {
+      const k = cr.rubric + "|" + cr.id;
+      if (!ids.has(k)) ids.set(k, { id: cr.id, description: cr.description });
+      ids.get(k)[r.arm] = cr;
+    }
+    const all = [...ids.values()];
+    const differ = all.filter((x) => x.baseline && x.cognee && x.baseline.passed !== x.cognee.passed);
+    const failed = all.filter((x) => !differ.includes(x) && [x.baseline, x.cognee].some((v) => v && !v.passed));
+    const mark = (v) => v ? (v.passed ? `<span class="pass">✓ pass</span>` : `<span class="fail">✗ fail</span>`) : `<span class="missing">–</span>`;
+    const critRow = (x) => {
+      const why = [x.baseline, x.cognee].filter((v) => v && !v.passed)[0];
+      return `<div class="crit"><b>${esc(x.id)}</b><div>${esc(x.description.split(" — ")[0])}</div><div>${mark(x.baseline)}</div><div>${mark(x.cognee)}</div>
+        ${why ? `<div class="why">Judge: ${esc(why.reasoning)}</div>` : ""}</div>`;
+    };
+    html += `<div class="grid2" style="margin-top:18px"><div><h2>Criteria where the two runs disagree (${differ.length})</h2>
+      <div class="crit note"><span>ID</span><span>Criterion</span><span>Without</span><span>With</span></div>
+      ${differ.length ? differ.map(critRow).join("") : `<p class="note">${b && c ? "None: both runs passed and failed the same criteria." : "Needs both runs."}</p>`}</div>
+      <div><h2>Other failed criteria (${failed.length})</h2>
+      <div class="crit note"><span>ID</span><span>Criterion</span><span>Without</span><span>With</span></div>
+      ${failed.map(critRow).join("") || `<p class="note">None.</p>`}</div></div>`;
+    $("detail").innerHTML = html;
+    $("detail").classList.add("open");
+    if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ----- Charts (hand-drawn SVG) -----
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+  const niceMax = (v) => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  const armsPresent = ARMS.filter((a) => runs.some((r) => r.arm === a.key));
+  const legend = (id) => { $(id).innerHTML = armsPresent.map((a) => `<span><span class="swatch" style="background:${a.color}"></span>${a.label}</span>`).join(""); };
+  legend("legend-scatter"); legend("legend-line");
+
+  function axes(svg, W, H, m, xMax, yMax, xFmt, yFmt, xLabel, yLabel) {
+    const g = el("g", { class: "axis" }, svg);
+    for (let i = 0; i <= 4; i++) {
+      const y = H - m.b - (i / 4) * (H - m.t - m.b);
+      el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y }, g);
+      el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }, g).textContent = yFmt((i / 4) * yMax);
+      const x = m.l + (i / 4) * (W - m.l - m.r);
+      el("text", { x, y: H - m.b + 18, "text-anchor": "middle" }, g).textContent = xFmt((i / 4) * xMax);
+    }
+    el("text", { x: (W + m.l - m.r) / 2, y: H - 4, "text-anchor": "middle" }, g).textContent = xLabel;
+    el("text", { x: 14, y: (H - m.b + m.t) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(H - m.b + m.t) / 2})` }, g).textContent = yLabel;
+  }
+
+  function drawCharts(t) {
+    const show = (r) => t < 0 ? [] : visibleSteps(r, t >= longest ? Infinity : Math.min(t, r.total));
+    // Scatter: prompt tokens vs seconds per turn
+    {
+      const svg = $("scatter"); svg.innerHTML = "";
+      const W = 1100, H = 340, m = { l: 64, r: 20, t: 12, b: 44 };
+      const allSteps = runs.flatMap((r) => r.steps);
+      const xMax = niceMax(Math.max(1, ...allSteps.map((s) => s.prompt_tokens)));
+      const yMax = niceMax(Math.max(1, ...allSteps.map((s) => s.dt || 0)));
+      axes(svg, W, H, m, xMax, yMax, fmtK, (v) => Math.round(v) + "s", "tokens read in the turn (context size)", "seconds per turn");
+      const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
+      for (const arm of armsPresent) {
+        const r = runs.find((x) => x.arm === arm.key);
+        show(r).forEach((s, i) => {
+          if (s.dt == null) return;
+          el("circle", { cx: X(s.prompt_tokens), cy: Y(s.dt), r: 5, fill: arm.hex, stroke: "#191919", "stroke-width": 2 }, svg);
+          const hit = el("circle", { cx: X(s.prompt_tokens), cy: Y(s.dt), r: 11, fill: "transparent" }, svg);
+          hit.addEventListener("mouseenter", () => tip("tip-scatter", hit,
+            `<b>${arm.label}</b>, turn ${i + 1}<br>${fmtInt(s.prompt_tokens)} tokens read · ${s.dt.toFixed(1)} s<br>${s.thinking_tokens ? fmtInt(s.thinking_tokens) + " thinking tokens · " : ""}${esc(s.tools.join(", ") || "no tool")}${s.cognee.length ? " · Cognee " + s.cognee.join(", ") : ""}`));
+          hit.addEventListener("mouseleave", () => $("tip-scatter").style.display = "none");
+        });
+      }
+    }
+    // Line: cumulative tokens vs agent minutes
+    {
+      const svg = $("line"); svg.innerHTML = "";
+      const W = 1100, H = 300, m = { l: 64, r: 110, t: 12, b: 44 };
+      const xMax = niceMax(Math.max(1, ...runs.map((r) => r.phases.find((p) => p.key === "agent_execution").seconds / 60)));
+      const yMax = niceMax(Math.max(1, ...runs.map((r) => r.steps.reduce((a, s) => a + s.prompt_tokens, 0))));
+      axes(svg, W, H, m, xMax, yMax, (v) => v.toFixed(v < 10 ? 1 : 0) + " min", fmtK, "minutes since the agent started", "tokens read, cumulative");
+      const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
+      const series = [];
+      for (const arm of armsPresent) {
+        const r = runs.find((x) => x.arm === arm.key);
+        let cum = 0;
+        const pts = [[0, 0], ...show(r).map((s) => [s.t / 60, (cum += s.prompt_tokens)])];
+        series.push({ arm, pts });
+        if (pts.length < 2) continue;
+        el("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" "),
+                     fill: "none", stroke: arm.hex, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+        const last = pts[pts.length - 1];
+        el("text", { x: X(last[0]) + 8, y: Y(last[1]) + 4, fill: "#efefef", "font-size": 12 }, svg).textContent = `${arm.label} ${fmtK(last[1])}`;
+      }
+      const hair = el("line", { y1: m.t, y2: H - m.b, stroke: "#666", "stroke-width": 1, visibility: "hidden" }, svg);
+      const zone = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+      zone.addEventListener("mousemove", (ev) => {
+        const box = svg.getBoundingClientRect();
+        const xs = (ev.clientX - box.left) * (W / box.width);
+        const min = ((xs - m.l) / (W - m.l - m.r)) * xMax;
+        hair.setAttribute("x1", xs); hair.setAttribute("x2", xs); hair.setAttribute("visibility", "visible");
+        const lines = series.map(({ arm, pts }) => {
+          const p = pts.filter((q) => q[0] <= min).pop();
+          return p ? `<b style="color:${arm.hex}">●</b> ${arm.label}: ${fmtK(p[1])}` : null;
+        }).filter(Boolean);
+        const tipEl = $("tip-line");
+        tipEl.innerHTML = `${min.toFixed(1)} min<br>${lines.join("<br>")}`;
+        tipEl.style.display = "block";
+        tipEl.style.left = (ev.clientX - box.left + 14) + "px"; tipEl.style.top = (ev.clientY - box.top - 10) + "px";
+      });
+      zone.addEventListener("mouseleave", () => { hair.setAttribute("visibility", "hidden"); $("tip-line").style.display = "none"; });
+    }
+  }
+  function tip(id, target, html) {
+    const t = $(id), box = target.ownerSVGElement.getBoundingClientRect(), b = target.getBoundingClientRect();
+    t.innerHTML = html; t.style.display = "block";
+    t.style.left = (b.left - box.left + 16) + "px"; t.style.top = (b.top - box.top - 8) + "px";
+  }
+
+  // Accessible table view of every turn.
+  $("turn-table").innerHTML = `<table><tr><th>Run</th><th class="num">Turn</th><th class="num">Minute</th><th class="num">Seconds</th><th class="num">Tokens read</th><th class="num">Thinking</th><th>Tools</th></tr>${
+    runs.flatMap((r) => r.steps.map((s, i) => `<tr><td>${esc(ARMS.find((a) => a.key === r.arm)?.label || r.arm)}</td><td class="num">${i + 1}</td><td class="num">${s.t == null ? "–" : (s.t / 60).toFixed(1)}</td><td class="num">${s.dt == null ? "–" : s.dt.toFixed(1)}</td><td class="num">${fmtInt(s.prompt_tokens)}</td><td class="num">${fmtInt(s.thinking_tokens)}</td><td>${esc([...s.tools, ...s.cognee.map((c) => "cognee " + c)].join(", "))}</td></tr>`)).join("")}</table>`;
+
+  if (location.hash === "#end" && data.length) { simT = longest; finished = true; $("start").textContent = "▶ Replay"; }
+  render();
+  if (taskNames.length === 1) openDetail(taskNames[0], document.querySelector(".task"), false);
+})();
+</script>
+</body>
+</html>
