@@ -1,11 +1,11 @@
 # Cognee memory on Harvey LAB tasks
 
-This repo measures how Cognee graph memory changes an agent's trajectory on long, many-document Harvey LAB legal tasks. This README covers the baseline arm only: Claude Code with no Cognee, running in Daytona sandboxes. AIsa serves both the agent model and the rubric judge.
+This repo measures how Cognee graph memory changes an agent's trajectory on long, many-document Harvey LAB legal tasks. This README covers the baseline arm only: the Terminus-2 agent with Qwen3.8-27B and no Cognee, running in Daytona sandboxes. OpenRouter serves both the agent model and the rubric judge.
 
 ## Prerequisites
 
 - `uv`
-- An AIsa API key from [aisa.one](https://aisa.one/)
+- An OpenRouter API key from [openrouter.ai](https://openrouter.ai/)
 - A Daytona API key from [daytona.io](https://www.daytona.io/)
 
 ## Set up
@@ -19,7 +19,7 @@ This repo measures how Cognee graph memory changes an agent's trajectory on long
 2. Create `.env` in the repo root with your two keys. Never commit `.env`.
 
 	```sh
-	AISA_API_KEY=...
+	OPENROUTER_API_KEY=...
 	DAYTONA_API_KEY=...
 	```
 
@@ -44,7 +44,7 @@ This repo measures how Cognee graph memory changes an agent's trajectory on long
 
 ## Run the baseline
 
-`scripts/run_baseline.sh` runs Claude Code (`claude-sonnet-5-5`) on every task in `tasks/`, with 2 trials per task and 2 trials at a time. The judge is `gpt-5.4`. Both models are called through AIsa.
+`scripts/run_baseline.sh` runs Terminus-2 with `qwen/qwen3.8-27b` on every task in `tasks/`, with 1 trial per task and 2 trials at a time. Each trial gets up to 120 agent turns and 60 minutes. The judge is `openai/gpt-5.4`. Both models are called through OpenRouter.
 
 1. Run one task with one trial first, to check that the setup works.
 
