@@ -1,0 +1,94 @@
+check the 
+
+<pasted_content id="98c8">
+{
+    "task": {
+        "path": "tasks/contracts-commercial-vendor-customer-non-disclosure-agreement-counterparty-paper-review",
+        "source": "tasks"
+    },
+    "trial_name": "contracts-commercial-vendor-cust__9Dguu5R",
+    "trials_dir": "jobs/cognee-daytona-sonnet/2026-12-15__13-22-40",
+    "agent_timeout_multiplier": 1.0,
+    "agent_setup_timeout_multiplier": 5.0,
+    "agent": {
+        "name": "cognee_agent:CogneeClaudeCode",
+        "model_name": "anthropic/claude-sonnet-5.5",
+        "kwargs": {
+            "max_turns": 120
+        },
+        "env": {
+            "ANTHROPIC_API_KEY": "${OPENROUTER_API_KEY}",
+            "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+            "LLM_PROVIDER": "custom",
+            "LLM_MODEL": "openrouter/qwen/qwen3.8-27b",
+            "LLM_ENDPOINT": "https://openrouter.ai/api/v1",
+            "LLM_API_KEY": "${OPENROUTER_API_KEY}",
+            "EMBEDDING_PROVIDER": "openai_compatible",
+            "EMBEDDING_MODEL": "openai/text-embedding-3-small",
+            "EMBEDDING_ENDPOINT": "https://openrouter.ai/api/v1",
+            "EMBEDDING_API_KEY": "${OPENROUTER_API_KEY}",
+            "EMBEDDING_DIMENSIONS": "1536",
+            "SYSTEM_ROOT_DIRECTORY": "/opt/cognee/system",
+            "DATA_ROOT_DIRECTORY": "/opt/cognee/data",
+            "COGNEE_LOGS_DIR": "/logs/agent/cognee",
+            "TELEMETRY_DISABLED": "1",
+            "ENABLE_BACKEND_ACCESS_CONTROL": "false",
+            "COGNEE_SKIP_CONNECTION_TEST": "true"
+        }
+    },
+    "environment": {
+        "type": "daytona"
+    },
+    "extra_instructions": [
+        "The documents in /app/documents are also loaded in a Cognee knowledge graph, dataset \"matter\". Use it to find and cross-check facts across documents: `cognee-cli recall \"<question>\" -d matter -f simple 2>/dev/null` (allow up to 60 seconds). Save your own findings with `cognee-cli remember \"<note>\" -d matter 2>/dev/null` (allow up to 3 minutes). Run one cognee-cli command at a time."
+    ],
+    "job_id": "5e79ad39-9c2f-475d-970e-87638dca6d32"
+}
+</pasted_content id="98c8">
+
+ config for the jobs, I don't think we ran the congee claude correctly
+
+---
+
+Let's run the smoke test
+
+---
+
+<task-notification>
+<task-id>bhwn8edbx</task-id>
+<tool-use-id>toolu_01KY6DNYcTBFvN6naMaKWXya</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-alexoh-Developer-aws-hackathon-agent/9ca116d4-9fa8-4589-9712-c89d27152a56/tasks/bhwn8edbx.output</output-file>
+<status>completed</status>
+<summary>Background command "Run one Cognee + Sonnet trial on Daytona in a 2 GB sandbox" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bsgsv90m8</task-id>
+<summary>Monitor event: "Cognee + Sonnet smoke trial: setup, recall use, memory kills, end"</summary>
+<event>13:31:02 sandbox created 737459cf</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bsgsv90m8</task-id>
+<tool-use-id>toolu_016sjkrePAWAaF5btZigjA1q</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-alexoh-Developer-aws-hackathon-agent/9ca116d4-9fa8-4589-9712-c89d27152a56/tasks/bsgsv90m8.output</output-file>
+<status>completed</status>
+<summary>Monitor "Cognee + Sonnet smoke trial: setup, recall use, memory kills, end" stream ended</summary>
+<event>13:32:02 trial finished, errored = 1</event>
+</task-notification>
+
+---
+
+command to run the same sonnet 5.5 claude code on contracts, no cognee
+
+---
+
+Update readme
+
+---
+
+We are running two agents currently one sonnet with cognee, one without, investigate the curretn trajectory to see if cognee is making a difference

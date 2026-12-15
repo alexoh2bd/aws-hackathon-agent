@@ -1,0 +1,55 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XT8SQ97MDDRXCY29VCKXQ2",
+  "session_id": "06627d3a-ca65-419b-ac58-a25888443334",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T21:38:25.128313Z",
+  "branch": "cogneetasks",
+  "checkpoints_count": 6,
+  "save_step_count": 6,
+  "files_touched": [
+    "README.md",
+    "cognee_agent.py",
+    "scripts/dashboard.py",
+    "scripts/run_4_tasks.sh",
+    "scripts/run_baseline.sh",
+    "scripts/run_cognee.sh"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "a394e16d6cdc",
+  "checkpoint_transcript_start": 338,
+  "transcript_lines_at_start": 338,
+  "compact_transcript_start": 28,
+  "token_usage": {
+    "input_tokens": 54,
+    "cache_creation_tokens": 80506,
+    "cache_read_tokens": 6082871,
+    "output_tokens": 27595,
+    "api_call_count": 26
+  },
+  "session_token_usage": {
+    "input_tokens": 92,
+    "cache_creation_tokens": 251523,
+    "cache_read_tokens": 8637360,
+    "output_tokens": 64083,
+    "api_call_count": 45
+  },
+  "redaction": {
+    "replacements": 113,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 100,
+      "credentialed_uri": 0,
+      "entropy": 13,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 7
+  }
+}
