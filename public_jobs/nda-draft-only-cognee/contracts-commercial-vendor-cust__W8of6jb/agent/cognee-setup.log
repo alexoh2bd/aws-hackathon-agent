@@ -1,0 +1,952 @@
+
+[2m2026-12-15T22:21:07.269101[0m [[32m[1minfo     [0m] [1mLog file created at: /logs/agent/cognee/2026-12-15_22-21-06.log[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m [36mlog_file[0m=[35m/logs/agent/cognee/2026-12-15_22-21-06.log[0m
+
+[2m2026-12-15T22:21:07.269419[0m [[33m[1mwarning  [0m] [1mCognee 1.0 changes: New API — remember/recall/forget/improve (V1 add/cognify/search still work). Session memory enabled by default (CACHING=false to disable). Multi-user access control on by default (ENABLE_BACKEND_ACCESS_CONTROL=false to disable). Agents (@cognee.agent) auto-verified on registration. See https://docs.cognee.ai/[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[2m2026-12-15T22:21:07.269552[0m [[32m[1minfo     [0m] [1mLogging initialized           [0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m [36mcognee_version[0m=[35m1.6.13[0m [36mdatabase_path[0m=[35m/opt/cognee/system/databases[0m [36mos_info[0m=[35m'Linux 6.8.0-85-generic (#85-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 18 15:26:59 UTC 2025)'[0m [36mpython_version[0m=[35m3.12.3[0m [36mstructlog_version[0m=[35m25.5.0[0m
+
+[2m2026-12-15T22:21:07.269656[0m [[32m[1minfo     [0m] [1mDatabase storage: /opt/cognee/system/databases[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[2m2026-12-15T22:21:07.269732[0m [[32m[1minfo     [0m] [1mNo .env file found; using process environment variables only.[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[2m2026-12-15T22:21:11.979895[0m [[32m[1minfo     [0m] [1mauth posture: authentication=disabled, multi_tenant=disabled (inherited from ENABLE_BACKEND_ACCESS_CONTROL)[0m [[0m[1m[34mget_authenticated_user[0m][0m
+Remembering 8 item(s) in dataset 'matter'...
+
+[1mFresh database: building the schema from the migration chain.[0m
+
+[1msetup plugin alembic.autogenerate.schemas[0m
+
+[1msetup plugin alembic.autogenerate.tables[0m
+
+[1msetup plugin alembic.autogenerate.types[0m
+
+[1msetup plugin alembic.autogenerate.constraints[0m
+
+[1msetup plugin alembic.autogenerate.defaults[0m
+
+[1msetup plugin alembic.autogenerate.comments[0m
+
+[1msetup plugin alembic.ext.checkconstraint_byname[0m
+
+[1mUsing database: sqlite+aiosqlite:////opt/cognee/system/databases/cognee_db[0m
+
+[1mContext impl SQLiteImpl.      [0m
+
+[1mWill assume non-transactional DDL.[0m
+
+[1mRunning upgrade  -> 8057ae7329c2, Initial migration[0m
+
+[1mRunning upgrade 8057ae7329c2 -> 482cd6517ce4, Add default user[0m
+
+[1mRunning upgrade 482cd6517ce4 -> 1d0bb7fede17, Add pipeline run status[0m
+
+[1mRunning upgrade 1d0bb7fede17 -> ab7e313804ae, permission_system_rework[0m
+
+[1mRunning upgrade ab7e313804ae -> e4ebee1091e7, Expand data model info[0m
+
+[1mRunning upgrade e4ebee1091e7 -> b9274c27a25a, kuzu-11-migration[0m
+
+[1mRunning upgrade b9274c27a25a -> 1daae0df1866, incremental_loading[0m
+
+[1mRunning upgrade 1daae0df1866 -> 9e7a3cb85175, loader_separation[0m
+
+[1mRunning upgrade 9e7a3cb85175 -> 45957f0a9849, Add notebook table[0m
+
+[1mRunning upgrade 45957f0a9849 -> 211ab850ef3d, Add sync_operations table[0m
+
+[1mRunning upgrade 211ab850ef3d -> c946955da633, Multi Tenant Support[0m
+
+[1mRunning upgrade c946955da633 -> 76625596c5c3, Expand dataset database for multi user[0m
+
+[1mRunning upgrade 76625596c5c3 -> 46a6ce2bd2b2, Expand dataset database with json connection field[0m
+
+[1mRunning upgrade 46a6ce2bd2b2 -> a1b2c3d4e5f6, Add label column to data table[0m
+
+[1mRunning upgrade a1b2c3d4e5f6 -> e1ec1dcb50b6, add_last_accessed_to_data[0m
+
+[1mRunning upgrade e1ec1dcb50b6 -> 1a58b986e6e1, Enable delete for old tutorial notebooks[0m
+
+[1mRunning upgrade 1a58b986e6e1 -> 84e5d08260d6, Replace graph ledger table with nodes and edges tables[0m
+
+[1mRunning upgrade 84e5d08260d6 -> 18f01b0a0b4c, create principal configuration table[0m
+
+[1mRunning upgrade 18f01b0a0b4c -> b1c2d3e4f5a6, add_user_api_key_table[0m
+
+[1mRunning upgrade b1c2d3e4f5a6 -> f1a2b3c4d5e6, add_importance_weight_to_data[0m
+
+[1mRunning upgrade f1a2b3c4d5e6 -> d4e5f6a7b8c9, add dataset_configuration table[0m
+
+[1mRunning upgrade d4e5f6a7b8c9 -> 6ee94db7381f, remove unique constraint tenant name[0m
+
+[1mRunning upgrade 6ee94db7381f -> b2c3d4e5f6a7, add created_at index to queries and results tables[0m
+
+[1mRunning upgrade b2c3d4e5f6a7 -> 7c5d4e2f8a91, Add parent_user_id to users[0m
+
+[1mRunning upgrade 7c5d4e2f8a91 -> 24f5d4f64d0d, Add session lifecycle tables.[0m
+
+[1mRunning upgrade 24f5d4f64d0d -> 760ef4f08ef0, change node label and type to text[0m
+
+[1mRunning upgrade 760ef4f08ef0 -> c1a2b3d4e5f9, Add Cognee version and migration revision tracking to dataset_database[0m
+
+[1mRunning upgrade c1a2b3d4e5f9 -> d8f4a1b2c3e9, Add the single-row global_database_version table[0m
+
+[1mRunning upgrade d8f4a1b2c3e9 -> aa753a730673, add pipeline run id to nodes and edges[0m
+
+[1mRunning upgrade aa753a730673 -> b2c4d6e8f0a1, add_integration_credentials_table[0m
+
+[1mRunning upgrade b2c4d6e8f0a1 -> c3d5e7f9a1b2, dedupe cache_session_context and add unique entry index[0m
+
+[1mRunning upgrade c3d5e7f9a1b2 -> d4e6f8a0b2c3, add_integration_credentials_workspace_id[0m
+
+[1mRunning upgrade d4e6f8a0b2c3 -> e5a7b9c1d3f4, add_dataset_id_to_queries_and_results[0m
+
+[1mRunning upgrade e5a7b9c1d3f4 -> c5d7e9f1a3b5, add_dataset_id_to_data[0m
+
+[1mRunning upgrade c5d7e9f1a3b5 -> d6e8f0a2b4c6, backfill_dataset_scoped_data_drop_dataset_data[0m
+
+[1mRunning upgrade d6e8f0a2b4c6 -> f2b4c6d8e0a1, add_system_metadata_to_data[0m
+
+[1mRunning upgrade f2b4c6d8e0a1 -> b8c1d3e5f7a9, Add provenance_entries table[0m
+
+[1mRunning upgrade b8c1d3e5f7a9 -> a7f3c9e1b5d2, Extend pipeline_runs into the operation record (SDK-399)[0m
+
+[1mRunning upgrade a7f3c9e1b5d2 -> c7e2a9b4d1f3, add_created_and_last_used_to_user_api_key[0m
+
+[1mRunning upgrade c7e2a9b4d1f3 -> c4e8a1f6b3d7, Index pipeline_runs on (created_at, id)[0m
+
+[1mRunning upgrade c4e8a1f6b3d7 -> b3d5f7a9c1e2, add_graph_metrics_has_full_metrics[0m
+
+[1mRunning upgrade b3d5f7a9c1e2 -> d1e2f3a4b5c6, Add composite index on pipeline_runs for the /status latest-run lookup[0m
+
+[1mRunning upgrade d1e2f3a4b5c6 -> f3a7b9c1d2e4, Add the compact graph edge evidence sidecar.[0m
+
+[1mRunning upgrade f3a7b9c1d2e4 -> 1c22e6cb5aec, Reconcile every database to the chain's frozen truth[0m
+
+[1mRunning upgrade 1c22e6cb5aec -> a7c2e9f4b8d1, Add agent_id to session_records for agent-to-search attribution[0m
+
+[1mRunning upgrade a7c2e9f4b8d1 -> e7f9a1c3d5b8, Add composite index on data for the dataset listing[0m
+
+[1mRunning upgrade e7f9a1c3d5b8 -> f6b8d0a2c4e6, Add the capability layer[0m
+
+[1mRunning upgrade f6b8d0a2c4e6 -> d4a8e2f6b1c9, Add embedding token usage columns (SDK-1077)[0m
+
+[1mRunning upgrade d4a8e2f6b1c9 -> b7e4c2a9d6f1, Drop the data key from pipeline_runs.run_info (COG-6089)[0m
+
+[1mRunning upgrade b7e4c2a9d6f1 -> dd760c09e075, Move pipeline_runs.session_id into pipeline_run_sessions (CLO-1105)[0m
+
+[1mRunning upgrade dd760c09e075 -> 91e29f0d0467, Add integration_sync_policies: when a principal's connections sync (SDK-1434)[0m
+
+[1mRunning upgrade 91e29f0d0467 -> e3f1a9c5b7d2, Record who revoked an integration connection[0m
+
+[1mRunning upgrade e3f1a9c5b7d2 -> 3cb1c5e71f26, Add pipeline_run_shards and pipeline_run_shard_items[0m
+
+[1mRunning upgrade 3cb1c5e71f26 -> dc20c253a525, Add the user_refresh_token table[0m
+
+[1mRelational migrations applied (target head).[0m
+sync_operations table already exists, skipping creation
+principal_configuration table already exists, skipping creation
+session_records table already exists, skipping creation
+session_model_usage table already exists, skipping creation
+
+[1mApplying migration 'namespace_entity_type_node_ids' (cognee 1.2.0).[0m
+
+[2m2026-12-15T22:21:18.459015[0m [[33m[1mwarning  [0m] [1mNo nodes found in the database[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[1mApplying migration 'namespace_edge_type_point_ids' (cognee 1.2.0).[0m
+
+[2m2026-12-15T22:21:18.475818[0m [[33m[1mwarning  [0m] [1mNo nodes found in the database[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[1mEdgeType point id migration done (0 edge text(s) considered).[0m
+
+[1mApplying migration 'postgres_graph_provenance_columns' (cognee 1.2.2).[0m
+
+[1mApplying migration 'ladybug_graph_provenance_columns' (cognee 1.5.0).[0m
+
+[1mApplying migration 'rekey_fork_document_ids' (cognee 1.5.0).[0m
+
+[1mApplying migration 'pgvector_hnsw_indexes' (cognee 1.6.6).[0m
+
+[1mApplying migration 'postgres_graph_source_ref_tables' (cognee 1.6.9).[0m
+
+[1mApplying migration 'reembed_local_default_embedding_model' (cognee 1.6.11).[0m
+
+[1mApplying migration 'postgres_graph_kg_tables' (cognee 1.6.12).[0m
+
+[1mApplying migration 'remove_edge_text_vectors' (cognee 1.6.12).[0m
+
+[1mApplying migration 'pgvector_bit_indexes' (cognee 1.6.12).[0m
+
+[1mApplying migration 'drop_name_keyed_dlt_staging' (cognee 1.6.12).[0m
+
+[1mVector adapter storage sync: {'checked_collections': [], 'migrated_collections': [], 'skipped_collections': []}[0m
+
+[1mMigrated global databases: ['namespace_entity_type_node_ids', 'namespace_edge_type_point_ids', 'postgres_graph_provenance_columns', 'ladybug_graph_provenance_columns', 'rekey_fork_document_ids', 'pgvector_hnsw_indexes', 'postgres_graph_source_ref_tables', 'reembed_local_default_embedding_model', 'postgres_graph_kg_tables', 'remove_edge_text_vectors', 'pgvector_bit_indexes', 'drop_name_keyed_dlt_staging'].[0m
+
+[2m2026-12-15T22:21:31.165852[0m [[32m[1minfo     [0m] [1mSkipping LLM/embedding connection tests (COGNEE_SKIP_CONNECTION_TEST is set).[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[2m2026-12-15T22:21:31.249052[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.249342[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.250842[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.251080[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.251471[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.251820[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.251957[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.273859[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.274594[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.274930[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.275074[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.275176[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.275408[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.275508[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.276502[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.276738[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.277033[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.277160[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.277252[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.277481[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.277567[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.278315[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.278435[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.278710[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.278842[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.278960[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.279192[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.279289[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.280023[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.280308[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.280758[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.280887[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.281347[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.281922[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.282014[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.284515[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.285132[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.285447[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.285585[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.285686[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.285893[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.285979[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.288411[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.288631[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.289029[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.289186[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.289284[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.289514[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.289595[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.290508[0m [[32m[1minfo     [0m] [1mPipeline item started: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.290697[0m [[32m[1minfo     [0m] [1mCoroutine task started: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.291014[0m [[32m[1minfo     [0m] [1mCoroutine task started: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.291145[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset starting[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.291227[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] starting: save files and compute content hashes (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.291480[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 1/4] finished in 0.000 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.291570[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] starting: resolve data IDs (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.312067[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.060 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.314110[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.315280[0m [[32m[1minfo     [0m] [1mRegistered loader: pypdf_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.315516[0m [[32m[1minfo     [0m] [1mRegistered loader: text_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.315657[0m [[32m[1minfo     [0m] [1mRegistered loader: code_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.315790[0m [[32m[1minfo     [0m] [1mRegistered loader: image_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.315908[0m [[32m[1minfo     [0m] [1mRegistered loader: audio_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.316137[0m [[32m[1minfo     [0m] [1mRegistered loader: video_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.316249[0m [[32m[1minfo     [0m] [1mRegistered loader: csv_loader [0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.316374[0m [[32m[1minfo     [0m] [1mRegistered loader: advanced_pdf_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.316707[0m [[32m[1minfo     [0m] [1mRegistered loader: docling_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.316829[0m [[32m[1minfo     [0m] [1mRegistered loader: dlt_csv_loader[0m [[0m[1m[34mcognee.infrastructure.loaders.LoaderEngine[0m][0m
+
+[2m2026-12-15T22:21:31.399234[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.084 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.399457[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.428866[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.149 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.429370[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.431049[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.001 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.431192[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.432353[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.155 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.432502[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.434826[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.002 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.434960[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.435836[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.154 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.435997[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.438909[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.003 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.439051[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.439563[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.164 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.439788[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.441380[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.001 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.441543[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.442706[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.157 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.443026[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.444560[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.001 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.444727[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.445400[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.154 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.445727[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.447243[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.001 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.447460[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.450626[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 2/4] finished in 0.161 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.451511[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] starting: process files and build data records (1 items)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.452918[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 3/4] finished in 0.001 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.453087[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] starting: DB commit (1 new, 0 updated)[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.511060[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.111 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.511373[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.260 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.511637[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.511766[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.511870[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.520361[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.075 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.520680[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.235 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.520931[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.521068[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.521170[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.526659[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.092 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.527144[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.250 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.527341[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.527458[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.527573[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.528979[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.090 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.529365[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.248 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.529539[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.529661[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.529782[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.552163[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.110 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.552478[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.277 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.552792[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.553154[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.553531[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.557511[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.126 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.557833[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.279 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.558112[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.558291[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.558434[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.583572[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.130 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.584295[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.295 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.585321[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.585868[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.586017[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.657356[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset [loop 4/4] finished in 0.210 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.657600[0m [[32m[1minfo     [0m] [1mcognee-core store_to_dataset finished in 0.366 seconds[0m [[0m[1m[34mcognee.tasks.ingestion.ingest_data[0m][0m
+
+[2m2026-12-15T22:21:31.657858[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `ingest_data`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.657990[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `resolve_data_directories`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.658104[0m [[32m[1minfo     [0m] [1mPipeline item completed: `91c94ec8-4a83-5ec3-8eb9-6fec2f3815a9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.774899[0m [[32m[1minfo     [0m] [1mBuilding memory for dataset 'matter': extraction run e84056b6-cc20-4af7-9244-fc8e5c55ba60 (cognify_pipeline) started; the indexing run goes first so the data answers searches before extraction.[0m [[0m[1m[34mcognify[0m][0m
+
+[2m2026-12-15T22:21:31.814613[0m [[32m[1minfo     [0m] [1mIndexing dataset 'matter' (indexing_pipeline, run 97cb91a7-1101-49a2-b4b3-4e24d1c67e90): chunking and embedding 8 item(s) so chunk searches answer before entity extraction.[0m [[0m[1m[34mcognify[0m][0m
+
+[2m2026-12-15T22:21:31.815126[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.815227[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.815555[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.817258[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.817482[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.817682[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.818588[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.818730[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.818927[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.819888[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.820110[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.820299[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.821365[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.821720[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.821928[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.822463[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.822729[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.823215[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.826704[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.827208[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.827662[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.830127[0m [[32m[1minfo     [0m] [1mPipeline item started: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:31.830476[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.830839[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:31.965038[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.005644[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.048114[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.091650[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.117294[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.260702[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.291696[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:32.294712[0m [[32m[1minfo     [0m] [1mCoroutine task started: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:33.009184[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.009453[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.009553[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.009640[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:33.108438[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.108758[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.108917[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.109744[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:33.135841[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.136563[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.136735[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.136858[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:33.157030[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.157317[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.157465[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.157605[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:33.240936[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.241142[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.241244[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.241373[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:33.286962[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.287283[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.287427[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.287538[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:33.897066[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.897474[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.897618[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.897751[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:33.928209[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `index_chunks_for_search`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.928466[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.928569[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:33.928658[0m [[32m[1minfo     [0m] [1mPipeline item completed: `791d55f3-238d-574b-9e08-c58fbebcf8e9`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.316703[0m [[32m[1minfo     [0m] [1mDataset 'matter' is indexed: 8 item(s) chunked and embedded, 0 already were. Chunk searches (CHUNKS, CHUNKS_LEXICAL, RAG_COMPLETION, HYBRID_COMPLETION) answer now; entity extraction is next, and graph-based answers improve once it completes.[0m [[0m[1m[34mcognify[0m][0m
+
+[2m2026-12-15T22:21:34.317338[0m [[32m[1minfo     [0m] [1mExtracting entities and relationships for dataset 'matter' (cognify_pipeline, run e84056b6-cc20-4af7-9244-fc8e5c55ba60).[0m [[0m[1m[34mcognify[0m][0m
+
+[2m2026-12-15T22:21:34.317854[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.317957[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.318195[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.318906[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.319167[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.319378[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.319892[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.319989[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.320149[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.320619[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.320714[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.321116[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.321838[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.321977[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.322253[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.323381[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.323526[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.323731[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.324827[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.324970[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.325170[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.326354[0m [[32m[1minfo     [0m] [1mPipeline item started: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:34.326527[0m [[32m[1minfo     [0m] [1mCoroutine task started: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:34.326734[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:35.385733[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:35.402442[0m [[32m[1minfo     [0m] [1m1 of 1 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:35.402767[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.094130[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.108519[0m [[32m[1minfo     [0m] [1m1 of 1 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:36.108792[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.215748[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.227022[0m [[32m[1minfo     [0m] [1m1 of 1 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:36.227442[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.285450[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.300345[0m [[32m[1minfo     [0m] [1m1 of 1 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:36.300693[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.516450[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.530993[0m [[32m[1minfo     [0m] [1m2 of 2 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:36.531540[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.665924[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.682100[0m [[32m[1minfo     [0m] [1m2 of 2 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:36.682523[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.736158[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:36.754886[0m [[32m[1minfo     [0m] [1m2 of 2 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:36.755498[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:37.193223[0m [[32m[1minfo     [0m] [1mCoroutine task started: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:37.209852[0m [[32m[1minfo     [0m] [1m6 of 6 chunk(s) are already indexed and will not be embedded again.[0m [[0m[1m[34mfind_indexed_chunks[0m][0m
+
+[2m2026-12-15T22:21:37.210147[0m [[32m[1minfo     [0m] [1mCoroutine task started: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:50.213452[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:50.872699[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:50.873012[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:50.873150[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:50.873290[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:50.873427[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:50.873554[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:56.140159[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:56.918836[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:56.919164[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:56.919323[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:56.919445[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:56.919554[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:56.919655[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:21:58.392141[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:21:59.778025[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:59.778313[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:59.778433[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:59.778559[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:59.778671[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:21:59.778779[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:02.428872[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:22:03.229508[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:03.229814[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:03.229947[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:03.230061[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:03.230167[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:03.230295[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:03.455660[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:22:04.241670[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:04.241928[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:04.242036[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:04.242130[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:04.242217[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:04.242345[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:12.879575[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:22:13.501458[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:13.501707[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:13.501819[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:13.501908[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:13.501988[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:13.502070[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:16.212213[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:22:17.850931[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:17.851239[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:17.851397[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:17.851546[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:17.851670[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:17.851788[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:18.851505[0m [[32m[1minfo     [0m] [1mCoroutine task started: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:22:19.877628[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `add_data_points`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:19.877870[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `extract_graph_and_summarize`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:19.877968[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `find_indexed_chunks`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:19.878052[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `extract_chunks_from_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:19.878139[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `classify_documents`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:19.878218[0m [[32m[1minfo     [0m] [1mPipeline item completed: `db5ef765-147c-540c-a0a4-db77350f7d7c`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:19.910944[0m [[32m[1minfo     [0m] [1mDataset 'matter' memory is fully built: entities and relationships extracted for 8 item(s) in this run. Previously completed items stay searchable. Chunk and graph searches answer.[0m [[0m[1m[34mcognify[0m][0m
+
+[2m2026-12-15T22:22:20.398037[0m [[32m[1minfo     [0m] [1mVector store compaction: 5 collection(s), fragments 30 -> 4, 0 old version(s) removed, left for later runs: 1 task(s) and 0 version(s)[0m [[0m[1m[34mcompact_vector_store[0m][0m
+
+[2m2026-12-15T22:22:20.399094[0m [[32m[1minfo     [0m] [1mremember: running self-improvement on dataset 'matter'[0m [[0m[1m[34mremember[0m][0m
+
+[2m2026-12-15T22:22:20.506988[0m [[32m[1minfo     [0m] [1mPipeline item started: `461fd49a-1160-5d56-a124-6d5d1b11f9b4`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:20.507154[0m [[32m[1minfo     [0m] [1mCoroutine task started: `read_entity_facts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:20.526753[0m [[33m[1mwarning  [0m] [1mNo nodes found in the database[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[2m2026-12-15T22:22:20.591621[0m [[32m[1minfo     [0m] [1mNeighborhood retrieval (1-hop): 256 nodes and 970 edges in 0.05s[0m [[0m[1m[34mcognee.shared.logging_utils[0m][0m
+
+[2m2026-12-15T22:22:20.624648[0m [[32m[1minfo     [0m] [1mAsync Generator task started: `review_entities`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:25.471567[0m [[32m[1minfo     [0m] [1mCoroutine task started: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:25.472498[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:27.374897[0m [[32m[1minfo     [0m] [1mCoroutine task started: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:27.375558[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.402147[0m [[32m[1minfo     [0m] [1mCoroutine task started: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.403429[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.403746[0m [[32m[1minfo     [0m] [1mCoroutine task started: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.404378[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `write_conflicts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.404759[0m [[32m[1minfo     [0m] [1mAsync Generator task completed: `review_entities`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.405044[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `read_entity_facts`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.406780[0m [[32m[1minfo     [0m] [1mPipeline item completed: `461fd49a-1160-5d56-a124-6d5d1b11f9b4`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:29.763556[0m [[32m[1minfo     [0m] [1mPipeline item started: `461fd49a-1160-5d56-a124-6d5d1b11f9b4`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:29.763764[0m [[32m[1minfo     [0m] [1mCoroutine task started: `load_dataset_content`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:29.789759[0m [[32m[1minfo     [0m] [1mCoroutine task started: `build_document_index`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[1mHTTP Request: POST https://openrouter.ai/api/v1/embeddings "HTTP/1.1 200 OK"[0m
+
+[2m2026-12-15T22:22:30.682209[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `build_document_index`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:30.682502[0m [[32m[1minfo     [0m] [1mCoroutine task completed: `load_dataset_content`[0m [[0m[1m[34mrun_tasks_base[0m][0m
+
+[2m2026-12-15T22:22:30.682824[0m [[32m[1minfo     [0m] [1mPipeline item completed: `461fd49a-1160-5d56-a124-6d5d1b11f9b4`[0m [[0m[1m[34mrun_tasks_with_telemetry()[0m][0m
+
+[2m2026-12-15T22:22:30.696317[0m [[32m[1minfo     [0m] [1mimprove: global context index updated[0m [[0m[1m[34mimprove[0m][0m
+Success: Data ingested and knowledge graph built successfully!
+  Dataset ID: c2d1c964-0c68-5d36-8140-5974df5331e3
+  Items processed: 8
+  Elapsed: 49.3s
+Next: cognee-cli recall "your question" -d matter

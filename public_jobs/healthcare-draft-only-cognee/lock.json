@@ -1,0 +1,113 @@
+{
+    "schema_version": 3,
+    "created_at": "2026-12-15T22:39:35.738618Z",
+    "harbor": {
+        "version": "0.22.0",
+        "is_editable": false
+    },
+    "n_concurrent_trials": 1,
+    "retry": {
+        "max_retries": 2,
+        "include_exceptions": [
+            "EnvironmentStartTimeoutError"
+        ],
+        "exclude_exceptions": [
+            "VerifierOutputParseError",
+            "ApiUsageLimitError",
+            "RewardFileNotFoundError",
+            "ModelNotFoundError",
+            "AgentTimeoutError",
+            "VerifierTimeoutError",
+            "AgentSafetyRefusalError",
+            "RewardFileEmptyError",
+            "AgentAuthenticationError"
+        ],
+        "wait_multiplier": 1.0,
+        "min_wait_sec": 1.0,
+        "max_wait_sec": 60.0
+    },
+    "trials": [
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "contracts-healthcare-payer-managed-care-contract-first-turn-redline",
+                "type": "local",
+                "digest": "sha256:1287f226af248b982a83197c229adaf22bb37e1c0ac6426d4b2a1aa17865feeb",
+                "source": "tasks",
+                "path": "tasks/contracts-healthcare-payer-managed-care-contract-first-turn-redline"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent_timeout_multiplier": 1.0,
+            "agent_setup_timeout_multiplier": 5.0,
+            "extra_instructions": [
+                {
+                    "digest": "sha256:e74b1c43cdb14450cf79cfb76a310fe5e4c13bc400755177738e8bbb35683fbf"
+                },
+                {
+                    "digest": "sha256:44b753f51e217f55142fdfae484ba55c90d293a96702594dfa83a063d1772c8a"
+                }
+            ],
+            "agent": {
+                "name": "cognee_agent:CogneeClaudeCode",
+                "model_name": "claude-sonnet-5-5",
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "max_turns": 120
+                },
+                "env": {
+                    "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+                    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+                    "MCP_CONNECTION_NONBLOCKING": "0",
+                    "MCP_TIMEOUT": "120000",
+                    "LLM_PROVIDER": "anthropic",
+                    "LLM_MODEL": "anthropic/claude-sonnet-5-5",
+                    "LLM_API_KEY": "${ANTHROPIC_API_KEY}",
+                    "EMBEDDING_PROVIDER": "openai_compatible",
+                    "EMBEDDING_MODEL": "openai/text-embedding-3-small",
+                    "EMBEDDING_ENDPOINT": "https://openrouter.ai/api/v1",
+                    "EMBEDDING_API_KEY": "${OPENROUTER_API_KEY}",
+                    "EMBEDDING_DIMENSIONS": "1536",
+                    "SYSTEM_ROOT_DIRECTORY": "/opt/cognee/system",
+                    "DATA_ROOT_DIRECTORY": "/opt/cognee/data",
+                    "COGNEE_LOGS_DIR": "/logs/agent/cognee",
+                    "TELEMETRY_DISABLED": "1",
+                    "ENABLE_BACKEND_ACCESS_CONTROL": "false",
+                    "COGNEE_SKIP_CONNECTION_TEST": "true",
+                    "KEEP_DOC": "meridianshield-first-markup-payer-managed-care-agreement.docx"
+                },
+                "mcp_servers": [
+                    {
+                        "name": "cognee",
+                        "transport": "stdio",
+                        "command": "/opt/cognee/venv/bin/cognee-mcp",
+                        "args": [
+                            "--transport",
+                            "stdio",
+                            "--tool-mode",
+                            "minimal"
+                        ]
+                    }
+                ]
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            }
+        }
+    ]
+}

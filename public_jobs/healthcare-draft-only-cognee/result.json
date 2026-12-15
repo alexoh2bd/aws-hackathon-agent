@@ -1,0 +1,63 @@
+{
+    "id": "3c94ce45-4922-4031-a245-b7dcfa59bb16",
+    "started_at": "2026-12-15T14:39:35.728261",
+    "updated_at": "2026-12-15T14:55:36.771689",
+    "finished_at": "2026-12-15T14:55:36.771689",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__claude-sonnet-5-5__tasks": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "all_pass": 1.0,
+                        "counter-turn-redline-cover-note-01": 1.0,
+                        "counter-turn-redline-cover-note-02": 1.0,
+                        "counter-turn-redline-cover-note-03": 1.0,
+                        "reward": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "counter-turn-redline-cover-note-01": {
+                        "1.0": [
+                            "contracts-healthcare-payer-manag__o9KkMVH"
+                        ]
+                    },
+                    "counter-turn-redline-cover-note-02": {
+                        "1.0": [
+                            "contracts-healthcare-payer-manag__o9KkMVH"
+                        ]
+                    },
+                    "counter-turn-redline-cover-note-03": {
+                        "1.0": [
+                            "contracts-healthcare-payer-manag__o9KkMVH"
+                        ]
+                    },
+                    "reward": {
+                        "1.0": [
+                            "contracts-healthcare-payer-manag__o9KkMVH"
+                        ]
+                    },
+                    "all_pass": {
+                        "1.0": [
+                            "contracts-healthcare-payer-manag__o9KkMVH"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 6820453,
+        "n_cache_tokens": 6579271,
+        "n_output_tokens": 85501,
+        "cost_usd": 2.1158350999999995
+    }
+}
