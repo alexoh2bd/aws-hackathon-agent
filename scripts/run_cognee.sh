@@ -15,10 +15,9 @@ exec scripts/run_baseline.sh daytona \
 	"${agent_args[@]}" \
 	--agent-setup-timeout-multiplier 5 \
 	--extra-instruction 'The documents in /app/documents are also loaded in a Cognee knowledge graph, dataset "matter". Use it to find and cross-check facts across documents: `cognee-cli recall "<question>" -d matter -f simple 2>/dev/null` (allow up to 60 seconds). Save your own findings with `cognee-cli remember "<note>" -d matter 2>/dev/null` (allow up to 3 minutes). Run one cognee-cli command at a time.' \
-	--ae LLM_PROVIDER=custom \
-	--ae LLM_MODEL=openrouter/qwen/qwen3.8-27b \
-	--ae LLM_ENDPOINT=https://openrouter.ai/api/v1 \
-	--ae 'LLM_API_KEY=${OPENROUTER_API_KEY}' \
+	--ae LLM_PROVIDER=anthropic \
+	--ae LLM_MODEL=anthropic/claude-sonnet-5-5 \
+	--ae 'LLM_API_KEY=${ANTHROPIC_API_KEY}' \
 	--ae EMBEDDING_PROVIDER=openai_compatible \
 	--ae EMBEDDING_MODEL=openai/text-embedding-3-small \
 	--ae EMBEDDING_ENDPOINT=https://openrouter.ai/api/v1 \

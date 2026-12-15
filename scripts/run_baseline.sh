@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Baseline arm (no Cognee), on OpenRouter. AGENT picks the agent and model:
-#   qwen (default): Terminus-2 with Qwen3.8-27B
-#   sonnet: Claude Code with Claude Sonnet 5.5
-# The rubric judge uses the tasks' default, openrouter/openai/gpt-5.4, with the same OPENROUTER_API_KEY.
+# Baseline arm (no Cognee). AGENT picks the agent and model:
+#   qwen (default): Terminus-2 with Qwen3.8-27B via OpenRouter
+#   sonnet: Claude Code with Claude Sonnet 5.5 via Anthropic
+# The rubric judge uses the tasks' default, openrouter/openai/gpt-5.4.
 # Usage: [AGENT=sonnet] scripts/run_baseline.sh <daytona|luxor> [extra harbor args, e.g. -i <task> -k 1 -n 1]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,8 +18,8 @@ shift
 case "${AGENT:-qwen}" in
 	qwen) agent_args=(-a terminus-2 -m openrouter/qwen/qwen3.8-27b -o "jobs/baseline-$backend") ;;
 	sonnet)
-		agent_args=(-a claude-code -m anthropic/claude-sonnet-5.5 -o "jobs/baseline-$backend-sonnet"
-			--ae 'ANTHROPIC_API_KEY=${OPENROUTER_API_KEY}' --ae ANTHROPIC_BASE_URL=https://openrouter.ai/api)
+		agent_args=(-a claude-code -m claude-sonnet-5-5 -o "jobs/baseline-$backend-sonnet"
+			--ae 'ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}' --ae ANTHROPIC_BASE_URL=https://api.anthropic.com)
 		;;
 	*) echo "AGENT must be qwen or sonnet" >&2; exit 2 ;;
 esac
