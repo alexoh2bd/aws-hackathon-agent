@@ -1,0 +1,53 @@
+let's rerun the smoke test for the congee environment, I freed up daytona space
+
+---
+
+<task-notification>
+<task-id>b85fx9dbs</task-id>
+<summary>Monitor event: "Cognee smoke trial: setup result, memory kills, recall use, completion"</summary>
+<event>13:23:18 anon=873MB oom_kill 0 | 0</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b85fx9dbs</task-id>
+<summary>Monitor event: "Cognee smoke trial: setup result, memory kills, recall use, completion"</summary>
+<event>13:28:22 anon=1006MB oom_kill 0 | 0</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b85fx9dbs</task-id>
+<summary>Monitor event: "Cognee smoke trial: setup result, memory kills, recall use, completion"</summary>
+<event>13:28:52  sandbox gone</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b5rnz34q9</task-id>
+<tool-use-id>toolu_0128qeie8hLwn2gzbGBVrBJA</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-alexoh-Developer-aws-hackathon-agent/52b3e91d-240b-47ef-b28b-7181329ab45f/tasks/b5rnz34q9.output</output-file>
+<status>completed</status>
+<summary>Background command "Run one Cognee trial on Daytona with a 2 GB sandbox" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b85fx9dbs</task-id>
+<summary>Monitor event: "Cognee smoke trial: setup result, memory kills, recall use, completion"</summary>
+<event>TRIAL DONE errored= 1</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b85fx9dbs</task-id>
+<tool-use-id>toolu_016kEJ2unhrPfCjmzUZ7ydCf</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-alexoh-Developer-aws-hackathon-agent/52b3e91d-240b-47ef-b28b-7181329ab45f/tasks/b85fx9dbs.output</output-file>
+<status>completed</status>
+<summary>Monitor "Cognee smoke trial: setup result, memory kills, recall use, completion" stream ended</summary>
+</task-notification>
