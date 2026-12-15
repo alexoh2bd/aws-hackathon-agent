@@ -1,6 +1,6 @@
 """Harbor agents with a per-trial Cognee store, filled from /app/documents before the agent starts.
 
-Terminus-2 has no MCP client, so both agents use Cognee through `cognee-cli` in their shell.
+Claude Code uses Cognee through its MCP server. Terminus-2 has no MCP client, so it uses `cognee-cli`.
 """
 
 from harbor.agents.installed.claude_code import ClaudeCode
@@ -9,10 +9,13 @@ from harbor.agents.terminus_2.terminus_2 import Terminus2
 # docx goes through pandoc: the task image's markitdown has no docx support, and
 # --track-changes=all keeps the redlines that two of the tasks are about.
 SETUP = r"""set -e
+test -z "$KEEP_DOC" || test -f "/app/documents/$KEEP_DOC"
 mkdir -p /opt/cognee/docs /logs/agent
 exec > /logs/agent/cognee-setup.log 2>&1
 uv venv -q --python 3.12 /opt/cognee/venv
-uv pip install -q --python /opt/cognee/venv/bin/python cognee==1.6.13
+uv pip install -q --python /opt/cognee/venv/bin/python 'cognee[anthropic]==1.6.13' 'fastmcp>=3.4,<4' dateparser
+# --no-deps: cognee-mcp requires torch, whose GPU libraries fill the sandbox's 10 GB disk.
+uv pip install -q --no-deps --python /opt/cognee/venv/bin/python cognee-mcp==0.5.13
 ln -sf /opt/cognee/venv/bin/cognee-cli /usr/local/bin/cognee-cli
 cd /app/documents
 for f in *; do
@@ -26,7 +29,30 @@ cognee-cli remember /opt/cognee/docs/*.md -d matter
 """
 
 
-class CogneeSetup:
+# With KEEP_DOC set, leaves that one file in /app/documents and deletes the rest, plus the plain-text
+# copies that Cognee's setup made, so the agent can reach the other documents only through recall.
+HIDE = r"""set -e
+test -n "$KEEP_DOC" || exit 0
+test -f "/app/documents/$KEEP_DOC"
+find /app/documents -type f ! -name "$KEEP_DOC" -delete
+rm -rf /opt/cognee/docs
+test ! -d /opt/cognee/data || find /opt/cognee/data -type f -delete
+"""
+
+
+class HideDocs:
+    async def setup(self, environment):
+        result = await environment.exec(HIDE, user="root")
+        if result.return_code != 0:
+            raise RuntimeError(f"Removing documents failed ({result.return_code}): {result.stderr}")
+        await super().setup(environment)
+
+
+class HideDocsClaudeCode(HideDocs, ClaudeCode):
+    pass
+
+
+class CogneeSetup(HideDocs):
     async def setup(self, environment):
         result = await environment.exec(SETUP, user="root")
         if result.return_code != 0:
