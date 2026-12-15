@@ -82,6 +82,46 @@
   .tip { position: absolute; pointer-events: none; background: #000; border: 1px solid #444; border-radius: 6px;
          padding: 6px 9px; font-size: 12px; white-space: nowrap; display: none; z-index: 5; }
   details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+  code { font: 12px/1 ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 2px 5px; border-radius: 4px; }
+  .grid2 > .card { margin-top: 18px; }
+  .charts-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-top: 34px; }
+  .charts-head h2 { margin: 0; word-break: break-word; }
+
+  /* "What changed": one row per measure, a bar from the centre line (the run without Cognee). */
+  .deltas { display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(160px, 2fr) 70px minmax(140px, 1fr) 82px;
+            gap: 0 14px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .deltas > div { padding: 8px 0; border-bottom: 1px solid var(--grid); }
+  .deltas .hdr { color: var(--text-secondary); font-size: 12px; padding-top: 0; }
+  .deltas .num { text-align: right; }
+  .deltas .raw { color: var(--text-secondary); font-size: 13px; }
+  .dbar { position: relative; height: 14px; }
+  .dbar::before { content: ""; position: absolute; left: 50%; top: -8px; bottom: -8px; width: 1px; background: var(--text-secondary); }
+  .dbar > span { position: absolute; top: 0; height: 14px; background: var(--series-cognee); }
+  .dbar > span.up { left: 50%; border-radius: 0 4px 4px 0; }
+  .dbar > span.down { right: 50%; border-radius: 4px 0 0 4px; }
+  .dscale { display: flex; justify-content: space-between; }
+  .deltas .missing { font-size: 13px; }
+
+  /* Grouped horizontal bars: one group per phase or rubric section, one bar per arm. */
+  .g { display: grid; grid-template-columns: minmax(120px, 160px) 1fr; gap: 0 14px; align-items: center;
+       padding: 8px 0; border-bottom: 1px solid var(--grid); }
+  .g .glabel { font-size: 14px; }
+  .g .glabel small { display: block; color: var(--text-secondary); font-size: 12px; }
+  .gtracks { display: flex; flex-direction: column; gap: 2px; }
+  .gtrack { position: relative; height: 14px; }
+  .gfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; }
+  .gval { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; line-height: 1; white-space: nowrap;
+          font-variant-numeric: tabular-nums; }
+  .gval.missing { left: 0; }
+
+  /* Accuracy against spend: a title row with a two-way switch for the x-axis measure. */
+  .chart-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chart-top h2 { margin: 0; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 8px; }
+  .seg button { padding: 5px 12px; font-size: 13px; background: transparent; color: var(--text-secondary); border-radius: 6px; }
+  .seg button[aria-pressed="true"] { background: #3a3a3a; color: var(--text-primary); }
+  #spend-table { margin-top: 12px; }
+  #spend-table th.num { text-align: right; }
 </style>
 </head>
 <body>
@@ -102,24 +142,68 @@
 
   <section id="tasks"></section>
 
-  <section class="card detail" id="detail"></section>
+  <div class="charts-head">
+    <h2>Charts for <span class="chart-task"></span></h2>
+    <span class="note">Click a task above to switch</span>
+  </div>
+
+  <section class="card">
+    <h2>What changed with Cognee</h2>
+    <p class="note" style="margin:-6px 0 12px">Each measure for the run with Cognee, as a change from the run without it (the centre line). One run per arm, so part of any difference is ordinary run-to-run variation.</p>
+    <div id="deltas"></div>
+  </section>
+
+  <section class="card">
+    <div class="chart-top">
+      <h2 id="spend-title">Accuracy against cost, at Claude Sonnet 5.5 prices</h2>
+      <div class="seg" role="group" aria-label="Measure spend as">
+        <button type="button" data-spend="cost" aria-pressed="true">Cost (USD)</button><button type="button" data-spend="tokens" aria-pressed="false">Tokens</button>
+      </div>
+    </div>
+    <p class="note" style="margin:-6px 0 10px">Accuracy is the share of the judge's criteria a run passed. A run delivers nothing until it finishes and is graded, so its line runs along zero while it spends, then steps up to its score at what the whole run cost. A step further left reached its score for less; a higher line scored better. Both runs share the axes.</p>
+    <div class="legend" id="legend-spend"></div>
+    <div class="chart-wrap"><svg id="spend" viewBox="0 0 1100 320" role="img" aria-label="Accuracy against spend for each run"></svg><div class="tip" id="tip-spend"></div></div>
+    <p class="note" id="spend-note" style="margin:8px 0 0"></p>
+    <div id="spend-table"></div>
+  </section>
+
+  <section class="card">
+    <h2>When the agent used Cognee</h2>
+    <p class="note" style="margin:-6px 0 10px">Each mark is a turn in which the agent ran a <code>cognee-cli</code> command, against minutes since the agent started. The task's documents were loaded into the graph during setup, and the agent's instructions offered <code>cognee-cli recall</code> for finding and cross-checking facts across them.</p>
+    <div class="chart-wrap"><svg id="memory" viewBox="0 0 1100 150" role="img" aria-label="Cognee commands over the run"></svg><div class="tip" id="tip-memory"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Where the time went</h2>
+      <p class="note" style="margin:-6px 0 10px">Time in each phase of the trial. Bars grow as the replay reaches them.</p>
+      <div class="legend" id="legend-phases"></div>
+      <div id="phases"></div>
+    </section>
+    <section class="card">
+      <h2>Score by rubric section</h2>
+      <p class="note" style="margin:-6px 0 10px">Share of the judge's criteria passed in each section of the task's rubric. Shown once a run is graded.</p>
+      <div class="legend" id="legend-rubrics"></div>
+      <div id="rubrics"></div>
+    </section>
+  </div>
 
   <section class="card">
     <h2>Reasoning time against context size, per agent turn</h2>
-    <p class="note" style="margin:-6px 0 4px">Each point is one agent turn: the tokens it read (x) and the seconds since its previous turn, model plus tool time (y). Each run's turns are joined in order, so the two runs overlap on the same axes. Points appear as the replay reaches them.</p>
-    <p class="note" style="margin:0 0 10px">Task: <b class="chart-task"></b> · click a task above to switch</p>
+    <p class="note" style="margin:-6px 0 10px">Each point is one agent turn: the tokens it read (x) and the seconds since its previous turn, model plus tool time (y). Each run's turns are joined in order, so the two runs overlap on the same axes. Points appear as the replay reaches them.</p>
     <div class="legend" id="legend-scatter"></div>
     <div class="chart-wrap"><svg id="scatter" viewBox="0 0 1100 340" role="img" aria-label="Seconds per turn against prompt tokens"></svg><div class="tip" id="tip-scatter"></div></div>
   </section>
 
   <section class="card">
     <h2>Tokens processed over the run</h2>
-    <p class="note" style="margin:-6px 0 4px">Cumulative tokens the agent read (input, including cached), against minutes since the agent started. Both runs share the axes.</p>
-    <p class="note" style="margin:0 0 10px">Task: <b class="chart-task"></b> · click a task above to switch</p>
+    <p class="note" style="margin:-6px 0 10px">Cumulative tokens the agent read (input, including cached), against minutes since the agent started. Both runs share the axes.</p>
     <div class="legend" id="legend-line"></div>
     <div class="chart-wrap"><svg id="line" viewBox="0 0 1100 300" role="img" aria-label="Cumulative tokens against minutes"></svg><div class="tip" id="tip-line"></div></div>
     <details><summary>Show the per-turn data as a table</summary><div id="turn-table"></div></details>
   </section>
+
+  <section class="card detail" id="detail"></section>
 </main>
 
 <script src="data.js"></script>
@@ -377,6 +461,301 @@
   const chartRuns = () => ARMS.map((arm) => ({ arm, r: runOf(chartTask, arm.key) })).filter((x) => x.r);
   const legend = (id, items) => { $(id).innerHTML = items.map(({ arm }) => `<span><span class="swatch" style="background:${arm.color}"></span>${arm.label}</span>`).join(""); };
   const linePath = (pts, X, Y) => pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  const phaseSec = (r, key) => (r.phases.find((p) => p.key === key) || { seconds: 0 }).seconds;
+  const median = (xs) => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+  const fmtDur = (s) => s < 60 ? Math.round(s) + " s" : (s / 60).toFixed(1) + " min";
+  // A run counts as finished in the replay once its whole trial (including grading) has played.
+  const finishedAt = (r, t) => t >= 0 && (t >= longest || t >= r.total);
+
+  // ----- What changed with Cognee: % change per measure, relative to the run without it -----
+  const MEASURES = [
+    { name: "Score", sub: "share of criteria passed", get: (r) => graded(r) ? r.reward : null, fmt: (v) => v.toFixed(3), better: "higher" },
+    { name: "Time to deliverable", sub: "setup plus agent time", get: (r) => phaseSec(r, "agent_setup") + phaseSec(r, "agent_execution"), fmt: fmtMin, better: "lower" },
+    { name: "Agent working time", get: (r) => phaseSec(r, "agent_execution"), fmt: fmtMin, better: "lower" },
+    { name: "Seconds per turn", sub: "median", get: (r) => median(r.steps.map((s) => s.dt).filter((v) => v != null)), fmt: (v) => v.toFixed(1) + " s", better: "lower" },
+    { name: "Agent turns", get: (r) => r.turns, fmt: fmtInt, better: "lower" },
+    { name: "Tokens read", sub: "input, including cached", get: (r) => r.tokens_in, fmt: fmtK, better: "lower" },
+    { name: "Tokens written", sub: "output", get: (r) => r.tokens_out, fmt: fmtK, better: null },
+    { name: "Agent cost", get: (r) => r.cost, fmt: (v) => "$" + v.toFixed(2), better: "lower" },
+  ];
+  function drawDeltas(t) {
+    const b = runOf(chartTask, "baseline"), c = runOf(chartTask, "cognee");
+    const box = $("deltas");
+    if (!b || !c) { box.innerHTML = `<p class="note">Needs a run with and without Cognee for this task.</p>`; return; }
+    if (!(finishedAt(b, t) && finishedAt(c, t))) { box.innerHTML = `<p class="note">Appears when both runs finish. Press Start run.</p>`; return; }
+    const rows = MEASURES.map((m) => {
+      const vb = m.get(b), vc = m.get(c);
+      const pct = vb != null && vc != null && vb !== 0 ? ((vc - vb) / vb) * 100 : null;
+      return { m, vb, vc, pct };
+    });
+    // Never let small differences fill the width: the scale is at least ±20%.
+    const span = Math.max(20, ...rows.filter((x) => x.pct != null).map((x) => Math.abs(x.pct)));
+    let html = `<div class="deltas"><div class="hdr">Measure</div><div class="hdr dscale"><span>lower</span><span>without Cognee</span><span>higher</span></div>
+      <div class="hdr num">Change</div><div class="hdr">Without → with</div><div class="hdr"></div>`;
+    for (const { m, vb, vc, pct } of rows) {
+      const label = `<div>${esc(m.name)}${m.sub ? ` <span class="note">${esc(m.sub)}</span>` : ""}</div>`;
+      if (pct == null) {
+        const ungraded = [vb == null && "without Cognee", vc == null && "with Cognee"].filter(Boolean);
+        const why = m === MEASURES[0] && ungraded.length ? `Run ${ungraded.join(" and ")} not graded` : "no value";
+        html += `${label}<div class="missing">${esc(why)}</div><div class="num">–</div><div class="raw">${vb == null ? "–" : m.fmt(vb)} → ${vc == null ? "–" : m.fmt(vc)}</div><div></div>`;
+        continue;
+      }
+      const w = (Math.abs(pct) / span) * 50;
+      const sign = pct > 0 ? "+" : pct < 0 ? "−" : "";
+      const good = m.better && pct !== 0 ? (pct < 0) === (m.better === "lower") : null;
+      html += `${label}<div class="dbar" title="${esc(m.name)}: ${esc(m.fmt(vb))} without Cognee, ${esc(m.fmt(vc))} with"><span class="${pct >= 0 ? "up" : "down"}" style="width:${w.toFixed(2)}%"></span></div>
+        <div class="num">${sign}${Math.abs(pct).toFixed(1)}%</div><div class="raw">${esc(m.fmt(vb))} → ${esc(m.fmt(vc))}</div>
+        <div>${good == null ? "" : good ? `<span class="pass">✓ better</span>` : `<span class="fail">✗ worse</span>`}</div>`;
+    }
+    box.innerHTML = html + `</div>`;
+  }
+
+  // ----- Grouped bars (phases, rubric sections) -----
+  // groups: [{ label, sub, values: { [arm]: { v, text, title } | { missing } } }]
+  function groupedBars(boxId, groups, arms, vMax) {
+    $(boxId).innerHTML = groups.map((g) => `<div class="g"><div class="glabel">${esc(g.label)}${g.sub ? `<small>${esc(g.sub)}</small>` : ""}</div><div class="gtracks">${
+      arms.map((arm) => {
+        const x = g.values[arm.key];
+        if (!x || x.missing) return `<div class="gtrack"><span class="gval missing">${esc(x ? x.missing : "not run")}</span></div>`;
+        const w = vMax > 0 ? (x.v / vMax) * 82 : 0;   // leave room past the longest bar for its label
+        return `<div class="gtrack" title="${esc(arm.label)}: ${esc(x.title || x.text)}"><span class="gfill" style="width:${w.toFixed(2)}%;background:${arm.color}"></span>` +
+          `<span class="gval" style="left:calc(${w.toFixed(2)}% + 6px)">${esc(x.text)}</span></div>`;
+      }).join("")}</div></div>`).join("");
+  }
+
+  const PHASE_NAMES = { environment_setup: "Sandbox start", agent_setup: "Agent setup", agent_execution: "Agent working", verifier: "Grading" };
+  function drawPhases(t, drawn) {
+    if (!drawn.length) { $("phases").innerHTML = ""; return; }
+    const arms = drawn.map((d) => d.arm);
+    const elapsed = (r, key) => {
+      if (t < 0) return null;
+      if (t >= longest) return phaseSec(r, key);
+      let acc = 0;
+      for (const p of r.phases) { if (p.key === key) return Math.max(0, Math.min(p.seconds, t - acc)); acc += p.seconds; }
+      return 0;
+    };
+    const groups = Object.keys(PHASE_NAMES).map((key) => {
+      const values = {};
+      for (const { arm, r } of drawn) {
+        const s = elapsed(r, key);
+        values[arm.key] = s == null ? { missing: "–" } : { v: s, text: fmtDur(s) + (key === "verifier" && !graded(r) && finishedAt(r, t) ? " (failed)" : "") };
+      }
+      const cognee = drawn.find((d) => d.arm.key === "cognee");
+      const sub = key === "agent_setup" && cognee ? "with Cognee, includes loading the documents into the graph"
+        : key === "verifier" && drawn.some(({ r }) => !graded(r) && finishedAt(r, t)) ? "a run that was not graded stopped early" : "";
+      return { label: PHASE_NAMES[key], sub, values };
+    });
+    const total = {};
+    for (const { arm, r } of drawn) { const s = t < 0 ? null : Math.min(t >= longest ? r.total : t, r.total); total[arm.key] = s == null ? { missing: "–" } : { v: s, text: fmtDur(s) }; }
+    groups.push({ label: "Whole trial", sub: "wall clock", values: total });
+    groupedBars("phases", groups, arms, Math.max(...drawn.map(({ r }) => r.total)));
+  }
+
+  function drawRubrics(t, drawn) {
+    if (!drawn.length) { $("rubrics").innerHTML = ""; return; }
+    const arms = drawn.map((d) => d.arm);
+    const sections = [...new Set(drawn.flatMap(({ r }) => r.criteria.map((c) => c.rubric)))];
+    if (!sections.length) { $("rubrics").innerHTML = `<p class="note">No run of this task has been graded.</p>`; return; }
+    // Short names: the part after the prefix the sections share, e.g. "…-cover-note-02" -> "Section 02".
+    const short = (name) => { const tail = name.split("-").pop(); return /^\d+$/.test(tail) ? "Section " + tail : name; };
+    const rate = (crit) => ({ passed: crit.filter((c) => c.passed).length, n: crit.length });
+    const value = (r, crit) => {
+      if (!finishedAt(r, t)) return { missing: "–" };
+      if (!graded(r)) return { missing: `not graded (${r.error || "no reward file"})` };
+      const { passed, n } = rate(crit);
+      return { v: n ? passed / n : 0, text: Math.round((passed / n) * 100) + "%", title: `${passed} of ${n} criteria passed` };
+    };
+    const groups = sections.map((sec) => {
+      const n = Math.max(...drawn.map(({ r }) => r.criteria.filter((c) => c.rubric === sec).length));
+      const values = {};
+      for (const { arm, r } of drawn) values[arm.key] = value(r, r.criteria.filter((c) => c.rubric === sec));
+      return { label: short(sec), sub: `${n} criteria`, values };
+    });
+    const all = {};
+    for (const { arm, r } of drawn) all[arm.key] = value(r, r.criteria);
+    groups.push({ label: "All sections", sub: `${Math.max(...drawn.map(({ r }) => r.criteria.length))} criteria`, values: all });
+    groupedBars("rubrics", groups, arms, 1);
+  }
+
+  // ----- When the agent used Cognee: a timeline of cognee-cli commands in the Cognee run -----
+  const MEMORY_ROWS = [
+    { label: "recall / search", match: (c) => c === "recall" || c === "search", always: true },
+    { label: "remember", match: (c) => c === "remember", always: true },
+    { label: "forget / improve", match: (c) => c === "forget" || c === "improve", always: false },
+  ];
+  function drawMemory(t, show, xMaxMin) {
+    const svg = $("memory"); svg.innerHTML = "";
+    const r = runOf(chartTask, "cognee");
+    const W = 1100;
+    if (!r) {
+      svg.setAttribute("viewBox", `0 0 ${W} 40`);
+      el("text", { x: 0, y: 24, fill: "#9c9c9c", "font-size": 13 }, svg).textContent = "No run with Cognee for this task.";
+      return;
+    }
+    const rows = MEMORY_ROWS.filter((row) => row.always || r.steps.some((s) => s.cognee.some(row.match)));
+    const m = { l: 130, r: 110, t: 14, b: 40 }, rowH = 34, H = m.t + rows.length * rowH + m.b;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const X = (min) => m.l + (min / xMaxMin) * (W - m.l - m.r);
+    const g = el("g", { class: "axis" }, svg);
+    const base = H - m.b;
+    el("line", { x1: m.l, x2: W - m.r, y1: base, y2: base }, g);
+    for (let i = 0; i <= 4; i++) {
+      const v = (i / 4) * xMaxMin;
+      el("text", { x: X(v), y: base + 18, "text-anchor": "middle" }, g).textContent = v.toFixed(v < 10 ? 1 : 0) + " min";
+    }
+    el("text", { x: (W + m.l - m.r) / 2, y: H - 4, "text-anchor": "middle" }, g).textContent = "minutes since the agent started";
+    const steps = show(r);
+    // The track spans the agent time played so far, so an empty row reads as "no calls in that time".
+    const trackEnd = t < 0 ? 0 : agentElapsed(r, t >= longest ? Infinity : Math.min(t, r.total)) / 60;
+    rows.forEach((row, i) => {
+      const y = m.t + i * rowH + rowH / 2;
+      el("text", { x: m.l - 12, y: y + 4, "text-anchor": "end", fill: "#efefef", "font-size": 13 }, svg).textContent = row.label;
+      el("line", { x1: X(0), x2: X(trackEnd), y1: y, y2: y, stroke: "#3a3a3a", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+      let count = 0;
+      for (const s of steps) {
+        const calls = s.cognee.filter(row.match);
+        if (!calls.length) continue;
+        count += calls.length;
+        const cx = X(s.t / 60);
+        el("circle", { cx, cy: y, r: 5, fill: "#338ced", stroke: "#191919", "stroke-width": 2 }, svg);
+        const hit = el("circle", { cx, cy: y, r: 12, fill: "transparent" }, svg);
+        hit.addEventListener("mouseenter", () => tip("tip-memory", hit,
+          `<b>Turn ${r.steps.indexOf(s) + 1}</b> · ${(s.t / 60).toFixed(1)} min<br>${esc(calls.map((c) => "cognee-cli " + c).join(", "))}`));
+        hit.addEventListener("mouseleave", () => $("tip-memory").style.display = "none");
+      }
+      el("text", { x: W - m.r + 14, y: y + 4, fill: "#efefef", "font-size": 13 }, svg).textContent =
+        `${count} ${count === 1 ? "call" : "calls"}`;
+    });
+  }
+
+  // ----- Accuracy against spend, with every run priced at Claude Sonnet 5.5 list rates -----
+  // USD per million tokens. Claude Code writes the uncached part of each prompt to the prompt cache,
+  // so uncached input is billed at the cache-write rate; with that, these rates reproduce the
+  // recorded bill of a Sonnet 5.5 run. Output includes thinking tokens.
+  const SONNET = { model: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", cacheWrite: 2.5, cacheRead: 0.10, output: 10 };
+  const sonnetUsd = (uncached, cached, out) => (uncached * SONNET.cacheWrite + cached * SONNET.cacheRead + out * SONNET.output) / 1e6;
+  const SPEND = {
+    cost: {
+      run: (r) => sonnetUsd(r.tokens_in - r.tokens_cached, r.tokens_cached, r.tokens_out),
+      step: (s) => sonnetUsd(s.prompt_tokens - s.cached_tokens, s.cached_tokens, s.completion_tokens),
+      fmt: (v) => "$" + v.toFixed(2), axis: `spend: cost at ${SONNET.name} rates`,
+      title: `Accuracy against cost, at ${SONNET.name} prices`,
+    },
+    tokens: {
+      run: (r) => r.tokens_in + r.tokens_out,
+      step: (s) => s.prompt_tokens + s.completion_tokens,
+      fmt: fmtK, axis: "spend: tokens processed (read, including cached, plus written)",
+      title: "Accuracy against tokens processed",
+    },
+  };
+  let spendMode = "cost";
+  document.querySelectorAll("[data-spend]").forEach((b) => b.addEventListener("click", () => {
+    spendMode = b.dataset.spend;
+    document.querySelectorAll("[data-spend]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    drawCharts(chartT());
+  }));
+  const pct1 = (v) => (v * 100).toFixed(1) + "%";
+  const modelName = (m) => (m || "unknown model").split("/").pop();
+  const onSonnet = (r) => modelName(r.model) === SONNET.model;
+
+  function drawSpend(t, drawn, show) {
+    const svg = $("spend"); svg.innerHTML = "";
+    const S = SPEND[spendMode];
+    $("spend-title").textContent = S.title;
+    const W = 1100, H = 320, m = { l: 64, r: 230, t: 14, b: 44 };
+    // Fixed to the whole of each run, with room past the dearest step, so lines grow into place.
+    const xMax = niceMax(1.08 * Math.max(1e-9, ...drawn.map(({ r }) => S.run(r))));
+    axes(svg, W, H, m, xMax, 1, S.fmt, (v) => Math.round(v * 100) + "%", S.axis, "accuracy");
+    const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - v * (H - m.t - m.b);
+    const series = drawn.map(({ arm, r }) => {
+      const done = finishedAt(r, t);
+      const spent = t < 0 ? 0 : done ? S.run(r) : show(r).reduce((a, s) => a + S.step(s), 0);
+      return { arm, r, done, spent, score: done && graded(r) ? r.reward : null };
+    });
+    const live = t < 0 ? [] : series.filter((x) => x.spent > 0 || x.done);
+    // All lines first, then markers, then labels, so no run's line hides another's point.
+    for (const x of live) {
+      const pts = [[0, 0], [x.spent, 0]];
+      if (x.score != null) pts.push([x.spent, x.score], [xMax, x.score]);
+      el("path", { d: linePath(pts, X, Y), fill: "none", stroke: x.arm.hex, "stroke-width": 2,
+                   "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    }
+    const ends = [];
+    for (const x of live) {
+      const cy = Y(x.score ?? 0);
+      // A hollow marker: the run finished but has no score, which is not the same as scoring zero.
+      const hollow = x.done && x.score == null;
+      el("circle", { cx: X(x.spent), cy, r: 4, fill: hollow ? "#191919" : x.arm.hex,
+                     stroke: hollow ? x.arm.hex : "#191919", "stroke-width": 2 }, svg);
+      if (hollow) {
+        // Put the label on the side away from any other run's step, so it doesn't cross that line.
+        const cx = X(x.spent), steps = live.filter((o) => o.score != null).map((o) => X(o.spent));
+        const toLeft = steps.some((sx) => sx >= cx && sx - cx < 170) || cx > W - m.r - 170;
+        el("text", { x: cx + (toLeft ? -9 : 9), y: cy - 9, "text-anchor": toLeft ? "end" : "start", fill: "#efefef", "font-size": 12 }, svg)
+          .textContent = `${x.arm.label}: not graded`;
+      }
+      if (x.score != null) ends.push({ x, y: Y(x.score), ly: Y(x.score) + 4 });
+    }
+    // Graded runs are named where their lines end, nudged apart when the scores are close.
+    ends.sort((a, b) => a.ly - b.ly);
+    for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 16) ends[i].ly = ends[i - 1].ly + 16;
+    for (const e of ends) {
+      const x0 = W - m.r;
+      if (Math.abs(e.ly - (e.y + 4)) > 1) el("line", { x1: x0 + 2, y1: e.y, x2: x0 + 7, y2: e.ly - 4, stroke: "#9c9c9c", "stroke-width": 1 }, svg);
+      el("text", { x: x0 + 10, y: e.ly, fill: "#efefef", "font-size": 12 }, svg).textContent =
+        `${e.x.arm.label} · ${pct1(e.x.score)} · ${S.fmt(e.x.spent)}`;
+    }
+
+    // Crosshair: what each run delivers within the budget under the pointer.
+    const hair = el("line", { y1: m.t, y2: H - m.b, stroke: "#666", "stroke-width": 1, visibility: "hidden" }, svg);
+    const zone = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+    zone.addEventListener("mousemove", (ev) => {
+      const box = svg.getBoundingClientRect();
+      const xs = (ev.clientX - box.left) * (W / box.width);
+      const budget = Math.max(0, ((xs - m.l) / (W - m.l - m.r)) * xMax);
+      hair.setAttribute("x1", xs); hair.setAttribute("x2", xs); hair.setAttribute("visibility", "visible");
+      const rows = series.map((x) => {
+        const v = t < 0 ? "not started"
+          : x.score != null ? (budget >= x.spent ? `${pct1(x.score)}, the whole run cost ${S.fmt(x.spent)}` : `0%, the run needed ${S.fmt(x.spent)}`)
+          : x.done ? `not graded (${esc(x.r.error || "no reward file")}), spent ${S.fmt(x.spent)}`
+          : `still running, ${S.fmt(x.spent)} spent so far`;
+        return `<b style="color:${x.arm.hex}">●</b> ${x.arm.label}: ${v}`;
+      });
+      const tipEl = $("tip-spend");
+      tipEl.innerHTML = `Budget ${S.fmt(budget)}<br>${rows.join("<br>")}`;
+      tipEl.style.display = "block";
+      let left = ev.clientX - box.left + 14;
+      if (left + tipEl.offsetWidth > box.width) left = ev.clientX - box.left - tipEl.offsetWidth - 14;
+      tipEl.style.left = left + "px"; tipEl.style.top = (ev.clientY - box.top - 10) + "px";
+    });
+    zone.addEventListener("mouseleave", () => { hair.setAttribute("visibility", "hidden"); $("tip-spend").style.display = "none"; });
+
+    // How the cost is priced, and what the chart is missing.
+    const notes = [];
+    if (spendMode === "cost") {
+      notes.push(`Priced at ${SONNET.name} list rates per million tokens: $${SONNET.cacheWrite.toFixed(2)} uncached input (written to the prompt cache), $${SONNET.cacheRead.toFixed(2)} cached input, $${SONNET.output} output including thinking. For a run on ${SONNET.name} this reproduces the recorded bill.`);
+      const others = [...new Set(drawn.filter(({ r }) => !onSonnet(r)).map(({ r }) => modelName(r.model)))];
+      if (others.length) notes.push(`Runs here used ${others.join(" and ")}, so this is what their tokens would have cost on ${SONNET.name}, not what they were billed (see the table).`);
+    } else {
+      notes.push("Tokens processed: every token the agent read, cached or not, plus every token it wrote, thinking included.");
+    }
+    if (drawn.length && !drawn.some(({ arm }) => arm.key === "cognee")) notes.push("No run with Cognee for this task, so there is one line.");
+    if (t < 0 && drawn.length) notes.push("Press Start run to draw the lines.");
+    $("spend-note").textContent = notes.join(" ");
+
+    // Table view of the same numbers, filled in as each run finishes.
+    $("spend-table").innerHTML = !drawn.length ? "" : `<table><tr><th>Run</th><th>Model</th><th class="num">Accuracy</th><th class="num">Tokens processed</th>
+      <th class="num">Cost at ${SONNET.name} rates</th><th class="num">Per million tokens</th><th class="num">Billed</th></tr>${
+      series.map(({ arm, r, done }) => {
+        const usd = SPEND.cost.run(r), tok = SPEND.tokens.run(r);
+        const cells = !done ? ["–", "–", "–", "–", "–"] : [
+          graded(r) ? `${pct1(r.reward)} (${r.passed}/${r.n_criteria})` : "not graded",
+          fmtInt(tok), "$" + usd.toFixed(2), tok ? "$" + (usd / tok * 1e6).toFixed(2) : "–", "$" + r.cost.toFixed(2),
+        ];
+        return `<tr><td><span class="swatch" style="display:inline-block;background:${arm.color};margin-right:6px"></span>${esc(arm.label)}</td>
+          <td>${esc(modelName(r.model))}</td>${cells.map((c) => `<td class="num">${esc(c)}</td>`).join("")}</tr>`;
+      }).join("")}</table>`;
+  }
 
   function axes(svg, W, H, m, xMax, yMax, xFmt, yFmt, xLabel, yLabel) {
     const g = el("g", { class: "axis" }, svg);
@@ -394,8 +773,15 @@
   function drawCharts(t) {
     const show = (r) => t < 0 ? [] : visibleSteps(r, t >= longest ? Infinity : Math.min(t, r.total));
     const drawn = chartRuns();
-    legend("legend-scatter", drawn); legend("legend-line", drawn);
+    for (const id of ["legend-spend", "legend-scatter", "legend-line", "legend-phases", "legend-rubrics"]) legend(id, drawn);
     document.querySelectorAll(".chart-task").forEach((e) => { e.textContent = chartTask || "none"; });
+    // Minutes axis shared by the Cognee timeline and the cumulative-tokens chart, so they line up.
+    const minutesMax = niceMax(Math.max(1, ...drawn.map(({ r }) => phaseSec(r, "agent_execution") / 60)));
+    drawDeltas(t);
+    drawSpend(t, drawn, show);
+    drawMemory(t, show, minutesMax);
+    drawPhases(t, drawn);
+    drawRubrics(t, drawn);
     // Per-turn lines: prompt tokens vs seconds per turn, one line per arm, joined in turn order.
     // Axes are fixed to the whole of both runs so the lines grow into place during the replay.
     {
@@ -426,7 +812,7 @@
     {
       const svg = $("line"); svg.innerHTML = "";
       const W = 1100, H = 300, m = { l: 64, r: 150, t: 12, b: 44 };
-      const xMax = niceMax(Math.max(1, ...drawn.map(({ r }) => r.phases.find((p) => p.key === "agent_execution").seconds / 60)));
+      const xMax = minutesMax;
       const yMax = niceMax(Math.max(1, ...drawn.map(({ r }) => r.steps.reduce((a, s) => a + s.prompt_tokens, 0))));
       axes(svg, W, H, m, xMax, yMax, (v) => v.toFixed(v < 10 ? 1 : 0) + " min", fmtK, "minutes since the agent started", "tokens read, cumulative");
       const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
@@ -448,6 +834,8 @@
         if (Math.abs(cur.x - prev.x) < 170 && cur.ly - prev.ly < 16) cur.ly = prev.ly + 16;
       }
       for (const e of ends) {
+        // A label moved off its line end gets a leader line back to it.
+        if (Math.abs(e.ly - (e.y + 4)) > 1) el("line", { x1: e.x + 5, y1: e.y, x2: e.x + 9, y2: e.ly - 4, stroke: "#9c9c9c", "stroke-width": 1 }, svg);
         el("circle", { cx: e.x, cy: e.y, r: 4, fill: e.arm.hex, stroke: "#191919", "stroke-width": 2 }, svg);
         el("text", { x: e.x + 10, y: e.ly, fill: "#efefef", "font-size": 12 }, svg).textContent = `${e.arm.label} ${fmtK(e.v)}`;
       }
