@@ -1,0 +1,29 @@
+<task-notification>
+<task-id>bw9gmi08d</task-id>
+<summary>Monitor event: "Cognee + Sonnet rerun: setup, recall use, memory kills, end"</summary>
+<event>13:32:36 sandbox created 61437a64</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bw9gmi08d</task-id>
+<summary>Monitor event: "Cognee + Sonnet rerun: setup, recall use, memory kills, end"</summary>
+<event>13:41:13 setup -&gt; 1</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bw9gmi08d</task-id>
+<summary>Monitor event: "Cognee + Sonnet rerun: setup, recall use, memory kills, end"</summary>
+<event>13:44:16 agent -&gt; 1</event>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bw9gmi08d</task-id>
+<summary>Monitor event: "Cognee + Sonnet rerun: setup, recall use, memory kills, end"</summary>
+<event>13:49:20 docx -&gt; 1</event>
+</task-notification>
