@@ -1,0 +1,9 @@
+Previously we built a plan to implement Cognee tools in the harbor environment, let's update the plan to be daytona sandbox based and reiterate key points. this should be minimal addition
+
+---
+
+Let's build and test this in daytona with our openrouter api (qwen) smoke test
+
+---
+
+commit this and create another config for claude code claude sonnet 5-5. Let's create a run shell for 4 of the 8 harvey tasks.
