@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognee memory on Harvey LAB tasks: run replay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --page: #0b0b0c;
+    --surface-1: #191919;
+    --surface-2: #232325;
+    --surface-3: #2c2c2f;
+    --line: #2e2e31;
+    --text-primary: #efefef;
+    --text-secondary: #a3a3a3;
+    --text-tertiary: #7a7a7a;
+    --control: #a3a3a3;   /* reference arm: neutral */
+    --baseline: #e76624;  /* categorical slot 2, dark */
+    --cognee: #338ced;    /* categorical slot 1, dark */
+    --good: #0aac23;
+    --critical: #dc3c3d;
+    --radius: 14px;
+    --sans: "Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text-primary); font: 16px/1.5 var(--sans); }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 6px 0 8px; letter-spacing: -0.02em; font-weight: 700; }
+  h2 { font-size: 18px; margin: 0; font-weight: 600; }
+  .eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+  .lede { color: var(--text-secondary); max-width: 800px; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { font: 500 12px var(--mono); color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--line);
+          border-radius: 999px; padding: 4px 10px; }
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin-top: 20px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hint { color: var(--text-secondary); font-size: 14px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  /* Task toggle */
+  .taskbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .seg { display: inline-flex; background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { background: transparent; color: var(--text-secondary); min-height: 44px; padding: 8px 18px; }
+  .seg button:hover { color: var(--text-primary); }
+  .seg button[aria-selected="true"] { background: var(--surface-3); color: var(--text-primary); }
+  .seg button small { font: 500 12px var(--mono); color: var(--text-tertiary); margin-left: 4px; }
+
+  /* Control bar */
+  .controls { display: grid; grid-template-columns: auto auto 1fr auto; gap: 16px; align-items: center; }
+  button { font: 600 15px var(--sans); border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; min-height: 44px;
+           display: inline-flex; align-items: center; gap: 8px; transition: transform .15s ease-out, opacity .15s, background .15s, color .15s; }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 2px solid var(--cognee); outline-offset: 2px; }
+  .primary { background: var(--text-primary); color: #0b0b0c; }
+  .primary:disabled { opacity: .5; cursor: default; }
+  .ghost { background: var(--surface-2); color: var(--text-primary); }
+  .ghost:hover { background: var(--surface-3); }
+  .bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--text-primary); border-radius: 4px; }
+  .big-pct { font: 600 28px var(--mono); min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+  .replay-note { grid-column: 1 / -1; font-size: 13px; color: var(--text-tertiary); }
+
+  /* Timeline */
+  .lane-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-top: 18px; }
+  .lane-name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .lane-live { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 4px 0 8px; }
+  .lane-live b { color: var(--text-primary); font: 600 13px var(--mono); }
+  .lane-pct { font: 600 18px var(--mono); }
+  .phase-now { color: var(--text-primary); }
+  .pulse { animation: pulse .7s ease-out; display: inline-block; }
+  @keyframes pulse { 0% { transform: scale(1.4); color: var(--cognee); } 100% { transform: scale(1); } }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis text { fill: var(--text-tertiary); font: 11px var(--mono); }
+  .axis line { stroke: var(--line); }
+  .seg-label { fill: #0b0b0c; font: 600 11px var(--sans); pointer-events: none; }
+  .missing { color: var(--text-tertiary); font-style: italic; font-size: 14px; }
+
+  /* Results */
+  .results { opacity: .25; filter: saturate(.3); transition: opacity .4s ease-out, filter .4s ease-out; }
+  .results.revealed { opacity: 1; filter: none; }
+  .results-lock { font-size: 13px; color: var(--text-tertiary); }
+  .story { font-size: 20px; line-height: 1.4; margin: 0 0 18px; max-width: 900px; }
+  .story b { font-family: var(--mono); font-weight: 600; }
+  .hero { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .score { background: var(--surface-2); border-radius: 12px; padding: 18px 20px; border-top: 3px solid; }
+  .score .label { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 14px; }
+  .score .value { font: 600 48px/1.05 var(--mono); letter-spacing: -0.03em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .score .sub { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+  .score .crit-bar { height: 6px; background: var(--surface-3); border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  .score .crit-bar div { height: 100%; border-radius: 3px; }
+  .recovery { margin-top: 18px; }
+  .recovery-track { position: relative; height: 34px; background: var(--surface-2); border-radius: 8px; }
+  .recovery-track .tick { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; }
+  .recovery-track .span { position: absolute; top: 10px; height: 14px; border-radius: 4px; background: var(--cognee); opacity: .35; }
+  .recovery-labels { position: relative; height: 40px; font: 500 12px var(--mono); color: var(--text-secondary); }
+  .recovery-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; top: 6px; text-align: center; }
+  .caveat { font-size: 13px; color: var(--text-tertiary); margin-top: 12px; max-width: 900px; }
+
+  /* Criteria matrix */
+  .matrix-row { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: center; margin-top: 8px; }
+  .matrix-row .who { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+  .cells { display: grid; gap: 3px; }
+  .cell { aspect-ratio: 1; border-radius: 3px; cursor: pointer; border: 2px solid transparent; transition: transform .15s ease-out; }
+  .cell:hover, .cell:focus-visible { transform: scale(1.35); outline: none; z-index: 2; }
+  .cell.fail { border-width: 1px !important; background: var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5' stroke='%23ff4d4f' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat !important; }
+  .cell.none { background: var(--surface-3) !important; border-color: var(--surface-3) !important; cursor: default; }
+  .diff-mark { height: 6px; border-radius: 2px; background: var(--text-primary); }
+  .matrix-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin-top: 14px; }
+  .matrix-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .mk { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .mk-x { border: 1px solid var(--text-secondary); background: var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5' stroke='%23ff4d4f' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+
+  /* Efficiency */
+  .multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .metric { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+  .metric .mname { font-size: 14px; color: var(--text-secondary); }
+  .mbar { display: grid; grid-template-columns: 1fr 86px; gap: 8px; align-items: center; margin-top: 9px; }
+  .mbar .track { height: 10px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+  .mbar .track div { height: 100%; border-radius: 0 4px 4px 0; }
+  .mbar .v { font: 500 13px var(--mono); text-align: right; color: var(--text-primary); }
+  .stack { display: flex; height: 22px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--surface-1); }
+  .stack div { height: 100%; }
+  .stack-row { display: grid; grid-template-columns: 190px 1fr 90px; gap: 14px; align-items: center; margin-top: 10px; font-size: 14px; }
+
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-wrap { position: relative; }
+  .tip { position: absolute; pointer-events: none; background: #000; border: 1px solid #444; border-radius: 8px; padding: 8px 10px;
+         font-size: 12px; line-height: 1.45; max-width: 360px; display: none; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 14px; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--text-secondary); font-weight: 500; }
+  .crit-list .item { display: grid; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .crit-list .why { grid-column: 2 / -1; color: var(--text-secondary); font-size: 13px; }
+  .takeaway { border-left: 3px solid var(--cognee); font-size: 16px; line-height: 1.55; }
+  .takeaway[hidden] { display: none; }
+  .takeaway b { font-weight: 600; }
+  .takeaway .num { font-weight: 600; }
+  .takeaway small { display: block; margin-top: 6px; color: var(--text-tertiary); font-size: 13px; }
+  .pass { color: var(--good); } .fail-t { color: #ff4d4f; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .controls { grid-template-columns: auto auto 1fr; } .big-pct { grid-column: 1 / -1; text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Agentic AI Hackathon 2.0 · Track 5 · run replay</div>
+  <h1>Can Cognee stand in for the documents Claude can't see?</h1>
+  <p class="lede">Claude Code (Sonnet 5.5) works a Harvey LAB legal task twice. Without Cognee, every document is on disk. With Cognee, only the draft it must edit is on disk; the other documents live in a Cognee knowledge graph it can recall from.</p>
+  <div class="chips" id="chips"></div>
+
+  <section class="card controls" aria-label="Task and replay controls">
+    <div class="taskbar"><span class="hint">Task</span><div class="seg" role="tablist" aria-label="Task" id="tabs"></div></div>
+    <button class="primary" id="start"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Start run</span></button>
+    <button class="ghost" id="reset"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7a4.5 4.5 0 1 0 1.3-3.2M2.5 1.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Reset</button>
+    <div><div class="hint" id="overall-label">Ready to replay</div><div class="bar" style="margin-top:6px"><div id="overall-fill"></div></div></div>
+    <div class="big-pct" id="overall-pct" aria-live="polite">0%</div>
+    <div class="replay-note" id="replay-note"></div>
+  </section>
+
+  <section class="card" aria-label="Run timelines">
+    <div class="card-head"><h2>Run timelines</h2><span class="hint">All runs on one clock. Ticks are agent turns; ◆ marks a Cognee recall.</span></div>
+    <div id="lanes"></div>
+  </section>
+
+  <div class="results" id="results">
+    <section class="card">
+      <div class="card-head"><h2>Score</h2><span class="results-lock" id="lock">Results appear when the replay finishes.</span></div>
+      <p class="story" id="story"></p>
+      <div class="hero" id="hero"></div>
+      <div class="recovery" id="recovery"></div>
+      <p class="caveat">One trial per run, so small gaps are noise. In both Cognee runs the first recall returned nearly all of the documents' text: this shows Cognee can stand in for the files, not yet that it retrieves only the right passages.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Every rubric check, side by side</h2><span class="hint">Hover or focus a cell for the criterion and the judge's reasoning.</span></div>
+      <div class="chart-wrap" id="matrix"></div>
+      <div class="matrix-legend" id="matrix-legend"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>What each run cost</h2><span class="hint">Each metric on its own scale. Lower is cheaper or faster.</span></div>
+      <div class="multiples" id="multiples"></div>
+      <h2 style="margin-top:24px">Where the tokens went</h2>
+      <div class="legend" style="margin-top:10px">
+        <span><span class="mk" style="background:var(--text-secondary)"></span>Cached input (re-read context, billed at a discount)</span>
+        <span><span class="mk" style="background:var(--text-secondary);opacity:.55"></span>Fresh input</span>
+        <span><span class="mk" style="background:var(--text-secondary);opacity:.28"></span>Output</span>
+      </div>
+      <div id="stacks"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Checks where the two runs disagree</h2></div>
+      <div class="crit-list" id="differ"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>Reasoning time against context size</h2><span class="hint">One dot per agent turn: tokens read in the turn against seconds since the previous turn (model plus tool time). ◆ is a Cognee call.</span></div>
+    <div class="legend" id="legend-scatter"></div>
+    <div class="chart-wrap"><svg id="scatter" viewBox="0 0 1100 340" role="img" aria-label="Seconds per turn against tokens read per turn, for each run"></svg><div class="tip" id="tip-scatter"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Context consumed over the run</h2><span class="hint">Cumulative tokens read, against minutes since the agent started. ◆ marks a Cognee call.</span></div>
+    <div class="legend" id="legend-line"></div>
+    <div class="chart-wrap"><svg id="line" viewBox="0 0 1100 300" role="img" aria-label="Cumulative tokens read over minutes, for each run"></svg><div class="tip" id="tip-line"></div></div>
+    <details><summary>Show every turn as a table</summary><div id="turn-table"></div></details>
+  </section>
+
+  <section class="card takeaway" id="takeaway" hidden></section>
+</main>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const ARMS = [
+    { key: "all", label: "Without Cognee · all documents on disk", short: "Without Cognee", hex: "#e76624" },
+    { key: "cognee", label: "With Cognee · only the draft on disk", short: "With Cognee", hex: "#338ced" },
+  ];
+  const taskLabel = (t) => /non-disclosure|nda/i.test(t) ? "NDA review" : /healthcare/i.test(t) ? "Healthcare contract" : t;
+  const taskSlug = (t) => /non-disclosure|nda/i.test(t) ? "nda" : /healthcare/i.test(t) ? "healthcare" : t;
+  const REPLAY_SECONDS = 26;
+  const data = (window.RUNS && window.RUNS.runs) || [];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtInt = (n) => n == null ? "–" : Math.round(n).toLocaleString("en-US");
+  const fmtK = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(Math.round(n));
+  const fmtMin = (s) => s == null ? "–" : (s / 60).toFixed(1) + " min";
+  const phaseSec = (r, k) => (r.phases.find((p) => p.key === k) || {}).seconds || 0;
+  const total = (r) => r.phases.reduce((a, p) => a + p.seconds, 0);
+  const isRecall = (c) => c === "recall" || c === "search";
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+  const byTask = {};
+  for (const r of data) (byTask[r.task] ||= {})[r.arm] = r;
+  // NDA first: it is the only task with all three runs.
+  const tasks = Object.keys(byTask).sort((a, b) => Object.keys(byTask[b]).length - Object.keys(byTask[a]).length);
+
+  // ---------- State ----------
+  let run, present, longest, speed, lanes, allCrit;
+  let simT = 0, raf = null, last = 0, revealed = false;
+  const TW = 1100;
+  const tx = (s) => (s / longest) * TW;
+  const PHASE_OPACITY = { environment_setup: .35, agent_setup: .55, agent_execution: 1, verifier: .7 };
+  const phaseLabel = (r, p) => p.key === "agent_execution" ? "Agent working" : p.key === "verifier" ? "Grading" : p.key === "environment_setup" ? "Sandbox"
+    : r.arm === "cognee" ? "Setup + load docs into Cognee, then remove them" : r.arm === "draft" ? "Setup, remove all but the draft" : "Setup";
+
+  // ---------- Tabs ----------
+  $("tabs").innerHTML = tasks.map((t) => `<button role="tab" data-task="${esc(t)}">${esc(taskLabel(t))}</button>`).join("");
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { stop(); build(b.dataset.task); history.replaceState(null, "", "#" + taskSlug(b.dataset.task)); } });
+
+  function build(task) {
+    run = byTask[task] || {};
+    present = ARMS.filter((a) => run[a.key]);
+    longest = Math.max(1, ...present.map((a) => total(run[a.key])));
+    speed = longest / REPLAY_SECONDS;
+    simT = 0; revealed = false;
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.task === task));
+    const any = present[0] && run[present[0].key];
+    const models = [...new Set(present.map((a) => (run[a.key].model || "").replace(/^anthropic\//, "").replace("5.5", "5-5")))];
+    $("chips").innerHTML = any ? [`agent · Claude Code, ${models.join(", ")}`, "judge · gpt-5.4", `${any.n_criteria} rubric checks`, "sandbox · Daytona"]
+      .map((c) => `<span class="chip">${esc(c)}</span>`).join("") : "";
+    $("replay-note").textContent = any ? `${taskLabel(task)}, ${present.length} runs: replay of the recorded runs, sped up ${Math.round(speed)}×. Every number on this page comes from the recorded trial files.` : "No runs exported yet: run dashboard/export_runs.py";
+    buildLanes(); buildResults(); buildTable(); buildTakeaway(task);
+    ["legend-scatter", "legend-line"].forEach((id) => $(id).innerHTML = present.map((a) => `<span><span class="swatch" style="background:${a.hex}"></span>${a.label}</span>`).join(""));
+    $("results").classList.remove("revealed"); $("lock").textContent = "Results appear when the replay finishes.";
+    setBtn("Start run", false);
+    render();
+  }
+
+  // ---------- Timelines ----------
+  function buildLanes() {
+    $("lanes").innerHTML = ""; lanes = {};
+    for (const arm of ARMS) {
+      const r = run[arm.key];
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<div class="lane-head"><div class="lane-name"><span class="swatch" style="background:${arm.hex}"></span>${arm.label}</div><div class="lane-pct num">${r ? "0%" : "–"}</div></div>`;
+      if (!r) { wrap.innerHTML += `<div class="missing">Not run for this task.</div>`; $("lanes").appendChild(wrap); continue; }
+      wrap.innerHTML += `<div class="lane-live"><span class="phase-now">Queued</span><span>turn <b class="turn">0</b> / ${r.turns}</span>
+        <span>tokens read <b class="tok">0</b></span>${arm.key === "cognee" ? `<span>Cognee recalls <b class="rec">0</b></span>` : ""}</div>`;
+      const svg = el("svg", { viewBox: `0 0 ${TW} 46`, role: "img", "aria-label": `${arm.label} timeline` }, wrap);
+      const clipId = "clip-" + arm.key;
+      const clip = el("rect", { x: 0, y: 0, width: 0, height: 46 }, el("clipPath", { id: clipId }, el("defs", {}, svg)));
+      const ghost = el("g", { opacity: .14 }, svg), live = el("g", { "clip-path": `url(#${clipId})` }, svg);
+      let acc = 0;
+      for (const p of r.phases) {
+        const x = tx(acc), w = Math.max(0, tx(acc + p.seconds) - x - 2);
+        for (const [g, op] of [[ghost, 1], [live, PHASE_OPACITY[p.key]]]) el("rect", { x, y: 10, width: w, height: 26, rx: 4, fill: arm.hex, opacity: op }, g);
+        const lab = phaseLabel(r, p);
+        if (w > lab.length * 6 + 16) el("text", { x: x + 8, y: 27, class: "seg-label" }, live).textContent = lab;
+        else if (w > 60) el("text", { x: x + 8, y: 27, class: "seg-label" }, live).textContent = p.key === "agent_setup" ? "Setup" : lab;
+        if (p.key === "agent_execution") {
+          for (const s of r.steps) if (s.t != null) el("line", { x1: tx(acc + s.t), x2: tx(acc + s.t), y1: 30, y2: 36, stroke: "#0b0b0c", "stroke-width": 1.5, opacity: .7 }, live);
+          for (const s of r.steps) if (s.t != null && s.cognee.some(isRecall)) {
+            const cx = tx(acc + s.t);
+            el("path", { d: `M${cx} -2 l6 6 l-6 6 l-6 -6z`, fill: "#efefef", stroke: "#0b0b0c", "stroke-width": 1 }, live);
+          }
+        }
+        acc += p.seconds;
+      }
+      const head = el("line", { x1: 0, x2: 0, y1: 4, y2: 42, stroke: "#efefef", "stroke-width": 2, visibility: "hidden" }, svg);
+      $("lanes").appendChild(wrap);
+      lanes[arm.key] = { r, clip, head, pct: wrap.querySelector(".lane-pct"), phase: wrap.querySelector(".phase-now"),
+        turn: wrap.querySelector(".turn"), tok: wrap.querySelector(".tok"), rec: wrap.querySelector(".rec"), lastRec: 0 };
+    }
+    if (present.length) {
+      const ax = el("svg", { viewBox: `0 0 ${TW} 22`, class: "axis" }, $("lanes"));
+      const stepMin = longest > 1800 ? 5 : longest > 600 ? 2 : 1;
+      for (let m = 0; m * 60 <= longest; m += stepMin) {
+        el("line", { x1: tx(m * 60), x2: tx(m * 60), y1: 0, y2: 5 }, ax);
+        el("text", { x: tx(m * 60), y: 18, "text-anchor": m === 0 ? "start" : "middle" }, ax).textContent = m + " min";
+      }
+    }
+  }
+
+  // ---------- Replay ----------
+  const stateAt = (r, t) => { let a = 0; for (const p of r.phases) { if (t < a + p.seconds) return { p }; a += p.seconds; } return { p: null }; };
+  const agentT = (r, t) => Math.max(0, Math.min(phaseSec(r, "agent_execution"), t - phaseSec(r, "environment_setup") - phaseSec(r, "agent_setup")));
+  const stepsBy = (r, t) => { const a = agentT(r, t); return r.steps.filter((s) => s.t != null && s.t <= a); };
+
+  function render() {
+    let sum = 0;
+    for (const k in lanes) {
+      const L = lanes[k], r = L.r, t = Math.min(simT, total(r)), pct = (t / total(r)) * 100;
+      sum += pct;
+      L.clip.setAttribute("width", tx(t));
+      L.head.setAttribute("x1", tx(t)); L.head.setAttribute("x2", tx(t));
+      L.head.setAttribute("visibility", simT > 0 && t < total(r) ? "visible" : "hidden");
+      L.pct.textContent = Math.floor(pct) + "%";
+      const st = stateAt(r, t), steps = stepsBy(r, t);
+      L.phase.innerHTML = simT === 0 ? "Queued" : !st.p ? `Done · score <b class="num">${(r.reward ?? 0).toFixed(3)}</b>` :
+        st.p.key === "verifier" ? `Grading ${r.n_criteria} checks` : phaseLabel(r, st.p);
+      L.turn.textContent = steps.length;
+      L.tok.textContent = fmtK(steps.reduce((a, s) => a + s.prompt_tokens, 0));
+      if (L.rec) {
+        const n = steps.reduce((a, s) => a + s.cognee.filter(isRecall).length, 0);
+        L.rec.textContent = n;
+        if (n > L.lastRec && !reduceMotion) { L.rec.classList.remove("pulse"); void L.rec.offsetWidth; L.rec.classList.add("pulse"); }
+        L.lastRec = n;
+      }
+    }
+    const overall = present.length ? sum / present.length : 0;
+    $("overall-fill").style.width = overall.toFixed(1) + "%";
+    $("overall-pct").textContent = Math.floor(overall) + "%";
+    $("overall-label").textContent = simT === 0 ? "Ready to replay" : overall >= 100 ? "All runs complete" : "Replaying";
+    const done = present.length && overall >= 100;
+    if (done && !revealed) reveal(); else if (!done && revealed) unreveal();
+    drawCharts();
+  }
+  function frame(now) {
+    simT += ((now - (last || now)) / 1000) * speed; last = now;
+    if (simT >= longest) { simT = longest; raf = null; render(); setBtn("Replay", false); return; }
+    render(); raf = requestAnimationFrame(frame);
+  }
+  const setBtn = (text, disabled) => { $("start").querySelector("span").textContent = text; $("start").disabled = disabled; };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; };
+  $("start").addEventListener("click", () => {
+    if (raf || !present.length) return;
+    simT = 0; last = 0; for (const k in lanes) lanes[k].lastRec = 0; unreveal();
+    setBtn("Running…", true); raf = requestAnimationFrame(frame);
+  });
+  $("reset").addEventListener("click", () => { stop(); simT = 0; setBtn("Start run", false); render(); });
+
+  function reveal() {
+    revealed = true;
+    $("results").classList.add("revealed"); $("lock").textContent = "";
+    if (!reduceMotion && !location.hash.includes("end")) document.querySelectorAll("[data-count]").forEach(countUp);
+  }
+  function unreveal() { revealed = false; $("results").classList.remove("revealed"); $("lock").textContent = "Results appear when the replay finishes."; }
+  function countUp(node) {
+    const target = parseFloat(node.dataset.count), digits = +node.dataset.digits || 0, t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = (target * e).toFixed(digits); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  // ---------- Results ----------
+  const mark = (v) => !v ? `<span class="missing">–</span>` : v.passed ? `<span class="pass">✓ pass</span>` : `<span class="fail-t">✗ fail</span>`;
+  function buildResults() {
+    const A = run.all, D = null, C = run.cognee; // the draft-only run is left out of this two-way comparison
+    const f3 = (v) => `<b>${(v ?? 0).toFixed(3)}</b>`;
+    let story = "";
+    if (A && C) {
+      const d = C.reward - A.reward;
+      story = `Without Cognee, reading every document from disk, Claude scored ${f3(A.reward)}. With Cognee, holding only the draft and recalling the rest, it scored ${f3(C.reward)}: ${Math.abs(d) < .005 ? "the same" : `<b>${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(3)}</b>`}, ${C.passed - A.passed >= 0 ? "+" : ""}${C.passed - A.passed} checks.`;
+    }
+    $("story").innerHTML = story;
+    $("hero").innerHTML = ARMS.map((a) => {
+      const r = run[a.key];
+      return r ? `<div class="score" style="border-color:${a.hex}"><div class="label"><span class="swatch" style="background:${a.hex}"></span>${a.label}</div>
+        <div class="value" data-count="${r.reward ?? 0}" data-digits="3">${(r.reward ?? 0).toFixed(3)}</div>
+        <div class="sub">${r.passed} of ${r.n_criteria} checks passed</div>
+        <div class="crit-bar"><div style="width:${(r.passed / r.n_criteria) * 100}%;background:${a.hex}"></div></div></div>`
+        : `<div class="score" style="border-color:var(--surface-3)"><div class="label"><span class="swatch" style="background:${a.hex};opacity:.4"></span>${a.label}</div><div class="value" style="color:var(--text-tertiary)">–</div><div class="sub">not run for this task</div></div>`;
+    }).join("");
+    // Score strip: where each run lands on 0..1
+    const pts = present.map((a) => ({ a, v: run[a.key].reward ?? 0 }));
+    const span = D && C ? `<div class="span" style="left:${D.reward * 100}%;width:${(C.reward - D.reward) * 100}%"></div>` : "";
+    $("recovery").innerHTML = `<div class="hint" style="margin-bottom:8px">Score, 0 to 1</div><div class="recovery-track">${span}${pts.map(({ a, v }) => `<div class="tick" style="left:calc(${v * 100}% - 1.5px);background:${a.hex}" title="${a.label}: ${v.toFixed(3)}"></div>`).join("")}</div>
+      <div class="recovery-labels">${pts.map(({ a, v }, i) => `<span style="left:${v * 100}%;transform:translateX(${v > .85 ? "-100%" : v < .15 ? "0" : "-50%"});top:${6 + (pts.some((q, j) => j < i && Math.abs(q.v - v) < .12) ? 16 : 0)}px;color:${a.hex}">${a.short} ${v.toFixed(3)}</span>`).join("")}</div>`;
+
+    // Criteria matrix
+    const crits = new Map();
+    for (const a of present) for (const c of run[a.key].criteria) {
+      const k = c.rubric + "|" + c.id;
+      if (!crits.has(k)) crits.set(k, { id: c.id, description: c.description });
+      crits.get(k)[a.key] = c;
+    }
+    allCrit = [...crits.values()];
+    const differs = (x) => { const v = present.map((a) => x[a.key]).filter(Boolean).map((c) => c.passed); return v.length > 1 && v.some((p) => p !== v[0]); };
+    const cols = `repeat(${allCrit.length}, minmax(0, 1fr))`;
+    let html = "";
+    for (const a of ARMS) {
+      if (!run[a.key]) continue;
+      html += `<div class="matrix-row"><div class="who"><span class="swatch" style="background:${a.hex}"></span>${a.short}</div><div class="cells" style="grid-template-columns:${cols}">${
+        allCrit.map((x, i) => { const c = x[a.key]; const cls = !c ? "none" : c.passed ? "" : "fail";
+          return `<div class="cell ${cls}" tabindex="0" data-i="${i}" data-arm="${a.key}" style="background:${a.hex};border-color:${c && !c.passed ? a.hex : "transparent"}" aria-label="${esc(x.id)} ${c ? (c.passed ? "passed" : "failed") : "not run"}, ${a.label}"></div>`; }).join("")}</div></div>`;
+    }
+    html += `<div class="matrix-row"><div class="who">Runs disagree</div><div class="cells" style="grid-template-columns:${cols}">${allCrit.map((x) => `<div class="${differs(x) ? "diff-mark" : ""}"></div>`).join("")}</div></div>`;
+    $("matrix").innerHTML = html + `<div class="tip" id="tip-matrix"></div>`;
+    const recovered = D && C ? allCrit.filter((x) => x.draft && x.cognee && !x.draft.passed && x.cognee.passed).length : null;
+    $("matrix-legend").innerHTML = `<span><span class="mk" style="background:var(--text-secondary)"></span>Filled: check passed</span>
+      <span><span class="mk mk-x"></span>Red ✗: check failed</span>
+      <span><span class="mk" style="background:var(--text-primary);height:5px"></span>The runs disagree</span>
+      <span class="num">${allCrit.filter(differs).length} of ${allCrit.length} checks differ${recovered != null ? ` · ${recovered} failed with the draft alone and passed with Cognee` : ""}</span>`;
+
+    // Efficiency small multiples
+    const METRICS = [
+      ["Agent time", (r) => phaseSec(r, "agent_execution"), fmtMin],
+      ["Setup time", (r) => phaseSec(r, "agent_setup"), fmtMin],
+      ["Agent turns", (r) => r.turns, fmtInt],
+      ["Tokens read", (r) => r.tokens_in, fmtK],
+      ["Output tokens", (r) => r.tokens_out, fmtK],
+      ["Thinking tokens", (r) => r.thinking_tokens, fmtK],
+      ["Agent cost", (r) => r.cost, (v) => "$" + v.toFixed(2)],
+      ["Cognee recalls", (r) => r.cognee_recall, fmtInt],
+    ];
+    $("multiples").innerHTML = METRICS.map(([name, get, show]) => {
+      const vals = ARMS.map((a) => run[a.key] ? get(run[a.key]) : null);
+      const max = Math.max(1e-9, ...vals.filter((v) => v != null));
+      return `<div class="metric"><div class="mname">${name}</div>${ARMS.map((a, i) => `<div class="mbar" title="${a.label}">
+        <div class="track"><div style="width:${vals[i] == null ? 0 : (vals[i] / max) * 100}%;background:${a.hex}"></div></div>
+        <div class="v" style="${vals[i] == null ? "color:var(--text-tertiary)" : ""}">${vals[i] == null ? "not run" : show(vals[i])}</div></div>`).join("")}</div>`;
+    }).join("");
+
+    const maxTok = Math.max(1, ...present.map((a) => run[a.key].tokens_in + run[a.key].tokens_out));
+    $("stacks").innerHTML = ARMS.map((a) => {
+      const r = run[a.key];
+      if (!r) return `<div class="stack-row"><span>${a.label}</span><span class="missing">not run</span><span></span></div>`;
+      const cached = r.tokens_cached, fresh = Math.max(0, r.tokens_in - r.tokens_cached), out = r.tokens_out;
+      const seg = (v, op, label) => `<div title="${label}: ${fmtInt(v)}" style="width:${(v / maxTok) * 100}%;background:${a.hex};opacity:${op}"></div>`;
+      return `<div class="stack-row"><span style="display:flex;gap:8px;align-items:center"><span class="swatch" style="background:${a.hex}"></span>${a.label}</span>
+        <div class="stack">${seg(cached, 1, "Cached input")}${seg(fresh, .55, "Fresh input")}${seg(out, .28, "Output")}</div><span class="num" style="text-align:right">${fmtK(r.tokens_in + out)}</span></div>`;
+    }).join("");
+
+    // Disagreement list
+    const gridCols = `64px 1fr repeat(${present.length}, 92px)`;
+    const head = `<div class="item hint" style="padding-top:0;grid-template-columns:${gridCols}"><span>ID</span><span>Criterion</span>${present.map((a) => `<span>${a.short}</span>`).join("")}</div>`;
+    const item = (x) => { const why = [...present].reverse().map((a) => x[a.key]).find((v) => v && !v.passed);
+      return `<div class="item" style="grid-template-columns:${gridCols}"><b class="num">${esc(x.id)}</b><div>${esc(x.description.split(" — ")[0])}</div>${present.map((a) => `<div>${mark(x[a.key])}</div>`).join("")}${why ? `<div class="why">Judge on the failing run: ${esc(why.reasoning)}</div>` : ""}</div>`; };
+    const dl = allCrit.filter(differs);
+    $("differ").innerHTML = head + (dl.map(item).join("") || `<p class="hint">None: every run passed and failed the same checks.</p>`);
+  }
+
+  // Matrix tooltip (listeners on the persistent container)
+  const showCell = (cell) => {
+    const x = allCrit[+cell.dataset.i], c = x[cell.dataset.arm], tipM = $("tip-matrix");
+    tipM.innerHTML = `<b>${esc(x.id)}</b> ${esc(x.description.split(" — ")[0])}<br>${present.map((a) => `${a.short}: ${mark(x[a.key])}`).join(" · ")}${c && !c.passed ? `<br><span style="color:#a3a3a3">Judge: ${esc(c.reasoning)}</span>` : ""}`;
+    const box = $("matrix").getBoundingClientRect(), b = cell.getBoundingClientRect();
+    tipM.style.display = "block";
+    tipM.style.left = Math.min(box.width - 370, Math.max(0, b.left - box.left - 20)) + "px";
+    tipM.style.top = (b.bottom - box.top + 8) + "px";
+  };
+  $("matrix").addEventListener("mouseover", (e) => e.target.classList.contains("cell") && !e.target.classList.contains("none") && showCell(e.target));
+  $("matrix").addEventListener("focusin", (e) => e.target.classList.contains("cell") && showCell(e.target));
+  $("matrix").addEventListener("mouseleave", () => $("tip-matrix") && ($("tip-matrix").style.display = "none"));
+  $("matrix").addEventListener("focusout", () => $("tip-matrix") && ($("tip-matrix").style.display = "none"));
+
+  // ---------- Charts ----------
+  const niceMax = (v) => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  function axes(svg, W, H, m, xMax, yMax, xFmt, yFmt, xLabel, yLabel) {
+    const g = el("g", { class: "axis" }, svg);
+    for (let i = 0; i <= 4; i++) {
+      const y = H - m.b - (i / 4) * (H - m.t - m.b);
+      el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y }, g);
+      el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }, g).textContent = yFmt((i / 4) * yMax);
+      el("text", { x: m.l + (i / 4) * (W - m.l - m.r), y: H - m.b + 18, "text-anchor": "middle" }, g).textContent = xFmt((i / 4) * xMax);
+    }
+    el("text", { x: (W + m.l - m.r) / 2, y: H - 4, "text-anchor": "middle" }, g).textContent = xLabel;
+    el("text", { x: 14, y: (H - m.b + m.t) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(H - m.b + m.t) / 2})` }, g).textContent = yLabel;
+  }
+  const tip = (id, x, y, html) => { const t = $(id); t.innerHTML = html; t.style.display = "block"; t.style.left = x + 14 + "px"; t.style.top = y - 10 + "px"; };
+  const visible = (r) => simT === 0 && !revealed ? [] : stepsBy(r, simT >= longest ? Infinity : Math.min(simT, total(r)));
+
+  function drawCharts() {
+    {
+      const svg = $("scatter"); svg.innerHTML = "";
+      const W = 1100, H = 340, m = { l: 64, r: 20, t: 12, b: 44 };
+      const all = present.flatMap((a) => run[a.key].steps);
+      const xMax = niceMax(Math.max(1, ...all.map((s) => s.prompt_tokens))), yMax = niceMax(Math.max(1, ...all.map((s) => s.dt || 0)));
+      axes(svg, W, H, m, xMax, yMax, fmtK, (v) => Math.round(v) + "s", "tokens read in the turn (context size)", "seconds per turn");
+      const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
+      for (const a of present) visible(run[a.key]).forEach((s, i) => {
+        if (s.dt == null) return;
+        const rec = s.cognee.length > 0, x = X(s.prompt_tokens), y = Y(s.dt);
+        el(rec ? "path" : "circle", rec ? { d: `M${x} ${y - 8} l8 8 l-8 8 l-8 -8z`, fill: a.hex, stroke: "#efefef", "stroke-width": 2 }
+          : { cx: x, cy: y, r: 5.5, fill: a.hex, stroke: "#191919", "stroke-width": 2 }, svg);
+        const hit = el("circle", { cx: x, cy: y, r: 14, fill: "transparent" }, svg);
+        hit.addEventListener("mouseenter", () => { const box = svg.getBoundingClientRect();
+          tip("tip-scatter", x * box.width / W, y * box.height / H,
+            `<b style="color:${a.hex}">${a.label}</b>, turn ${i + 1}<br>${fmtInt(s.prompt_tokens)} tokens read · ${s.dt.toFixed(1)} s${s.thinking_tokens ? `<br>${fmtInt(s.thinking_tokens)} thinking tokens` : ""}<br>${esc(s.tools.join(", ") || "no tool")}`); });
+        hit.addEventListener("mouseleave", () => $("tip-scatter").style.display = "none");
+      });
+    }
+    {
+      const svg = $("line"); svg.innerHTML = "";
+      const W = 1100, H = 300, m = { l: 64, r: 170, t: 12, b: 44 };
+      const xMax = niceMax(Math.max(1, ...present.map((a) => phaseSec(run[a.key], "agent_execution") / 60)));
+      const yMax = niceMax(Math.max(1, ...present.map((a) => run[a.key].steps.reduce((t, s) => t + s.prompt_tokens, 0))));
+      axes(svg, W, H, m, xMax, yMax, (v) => v.toFixed(v < 10 ? 1 : 0) + " min", fmtK, "minutes since the agent started", "tokens read, cumulative");
+      const X = (v) => m.l + (v / xMax) * (W - m.l - m.r), Y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
+      const series = [], labels = [];
+      for (const a of present) {
+        let cum = 0;
+        const pts = [[0, 0, null], ...visible(run[a.key]).map((s) => [s.t / 60, (cum += s.prompt_tokens), s])];
+        series.push({ a, pts });
+        if (pts.length < 2) continue;
+        const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+        el("path", { d, fill: "none", stroke: a.hex, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+        for (const p of pts) if (p[2] && p[2].cognee.some(isRecall)) el("path", { d: `M${X(p[0])} ${Y(p[1]) - 7} l7 7 l-7 7 l-7 -7z`, fill: "#efefef", stroke: a.hex, "stroke-width": 2 }, svg);
+        const lp = pts[pts.length - 1];
+        labels.push({ x: X(lp[0]) + 10, y: Y(lp[1]) + 4, text: `${a.short} · ${fmtK(lp[1])}` });
+      }
+      labels.sort((p, q) => p.y - q.y).forEach((l, i, arr) => { if (i && l.y - arr[i - 1].y < 16) l.y = arr[i - 1].y + 16;
+        el("text", { x: l.x, y: l.y, fill: "#efefef", "font-size": 12, "font-family": "Fira Sans, sans-serif" }, svg).textContent = l.text; });
+      const hair = el("line", { y1: m.t, y2: H - m.b, stroke: "#666", visibility: "hidden" }, svg);
+      const zone = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+      zone.addEventListener("mousemove", (ev) => {
+        const box = svg.getBoundingClientRect(), xs = (ev.clientX - box.left) * (W / box.width), min = ((xs - m.l) / (W - m.l - m.r)) * xMax;
+        hair.setAttribute("x1", xs); hair.setAttribute("x2", xs); hair.setAttribute("visibility", "visible");
+        const lines = series.map(({ a, pts }) => { const p = pts.filter((q) => q[0] <= min).pop(); return p ? `<b style="color:${a.hex}">●</b> ${a.label}: ${fmtK(p[1])}` : null; }).filter(Boolean);
+        tip("tip-line", ev.clientX - box.left, ev.clientY - box.top, `${Math.max(0, min).toFixed(1)} min<br>${lines.join("<br>")}`);
+      });
+      zone.addEventListener("mouseleave", () => { hair.setAttribute("visibility", "hidden"); $("tip-line").style.display = "none"; });
+    }
+  }
+
+  // Shown on the healthcare tab: compares task size and Cognee's effect across both tasks.
+  function buildTakeaway(task) {
+    const box = $("takeaway"), other = tasks.find((t) => t !== task);
+    const big = byTask[task], small = other && byTask[other];
+    if (taskSlug(task) !== "healthcare" || !big || !big.all || !big.cognee || !small || !small.all || !small.cognee) { box.hidden = true; return; }
+    const sgn = (d) => `<span class="num">${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(3)}</span>`;
+    box.innerHTML = `<b>Takeaway: Cognee is better suited to tasks that need a larger context and more reasoning than to less complex ones.</b>
+      The healthcare contract is the bigger task: without Cognee, Claude read <span class="num">${fmtK(big.all.tokens_in)}</span> tokens over ${big.all.turns} turns,
+      against <span class="num">${fmtK(small.all.tokens_in)}</span> over ${small.all.turns} for the NDA review. Here Cognee scored ${sgn(big.cognee.reward - big.all.reward)} against reading every document;
+      on the smaller NDA task it scored ${sgn(small.cognee.reward - small.all.reward)}.
+      <small>One trial per run, so this is a pattern to confirm with more trials and tasks.</small>`;
+    box.hidden = false;
+  }
+
+  function buildTable() {
+    $("turn-table").innerHTML = `<table><tr><th>Run</th><th>Turn</th><th>Minute</th><th>Seconds</th><th>Tokens read</th><th>Thinking</th><th>Tools</th></tr>${
+      present.flatMap((a) => run[a.key].steps.map((s, i) => `<tr><td>${a.label}</td><td class="num">${i + 1}</td><td class="num">${s.t == null ? "–" : (s.t / 60).toFixed(1)}</td><td class="num">${s.dt == null ? "–" : s.dt.toFixed(1)}</td><td class="num">${fmtInt(s.prompt_tokens)}</td><td class="num">${fmtInt(s.thinking_tokens)}</td><td>${esc(s.tools.join(", "))}</td></tr>`)).join("")}</table>`;
+  }
+
+  // #nda, #healthcare, and "-end" to open on the finished state (for screenshots)
+  const h = location.hash.slice(1);
+  const start = tasks.find((t) => h.startsWith(taskSlug(t))) || tasks[0];
+  build(start);
+  if (h.includes("end") && present.length) { simT = longest; setBtn("Replay", false); render(); }
+})();
+</script>
+</body>
+</html>

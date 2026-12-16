@@ -1,0 +1,14 @@
+2026-12-15T21:26:02.962987 [WARNING ] Cognee 1.0 changes: New API — remember/recall/forget/improve (V1 add/cognify/search still work). Session memory enabled by default (CACHING=false to disable). Multi-user access control on by default (ENABLE_BACKEND_ACCESS_CONTROL=false to disable). Agents (@cognee.agent) auto-verified on registration. See https://docs.cognee.ai/ [cognee.shared.logging_utils]
+2026-12-15T21:26:09.753890 [WARNING ] Could not load a matching tokenizer for embedding model 'jina-embeddings-v3' (could not load tokenizer.json for 'jina-embeddings-v3' (401 Client Error. (Request ID: Root=1-6b21b071-667d63e81efb1df874fc3fb8;52b2a856-681f-412e-be2c-a4d07ce14574)
+
+Repository Not Found for url: https://huggingface.co/jina-embeddings-v3/resolve/main/tokenizer.json.
+Please make sure you specified the correct `repo_id` and `repo_type`.
+If you are trying to access a private or gated repo, make sure you are authenticated. For more details, see https://huggingface.co/docs/huggingface_hub/authentication
+Invalid username or password.), and transformers, which can build the tokenizer from the repo's other files, is not installed). Falling back to TikToken, so token counts are approximate. transformers is not installed. Install it with: pip install "cognee[huggingface]" exception_type=ImportError exception_message=could not load tokenizer.json for 'jina-embeddings-v3' (401 Client Error. (Request ID: Root=1-6b21b071-667d63e81efb1df874fc3fb8;52b2a856-681f-412e-be2c-a4d07ce14574)
+
+Repository Not Found for url: https://huggingface.co/jina-embeddings-v3/resolve/main/tokenizer.json.
+Please make sure you specified the correct `repo_id` and `repo_type`.
+If you are trying to access a private or gated repo, make sure you are authenticated. For more details, see https://huggingface.co/docs/huggingface_hub/authentication
+Invalid username or password.), and transformers, which can build the tokenizer from the repo's other files, is not installed traceback=True [tokenizer_resolver]
+2026-12-15T21:26:12.059518 [WARNING ] Could not determine how many tokens embedding model 'jina-embeddings-v3' accepts; chunks are limited to 4096 tokens (EMBEDDING_MAX_COMPLETION_TOKENS). If the model accepts fewer, set it to the model's limit, or text beyond it may be dropped. [cognee.shared.logging_utils]
+2026-12-15T21:26:13.949978 [WARNING ] No nodes found in the database [cognee.shared.logging_utils]
