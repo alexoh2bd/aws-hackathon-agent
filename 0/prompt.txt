@@ -1,0 +1,13 @@
+Scan for security vulnerabilities on my code and 3rd party libraries using Snyk, and use the context returned by Snyk to fix those vulnerabilities
+
+---
+
+is this progress in line with the snyk requirements in @"Agentic AI Hackathon 2.0 — Official Problem Statement.md"
+
+---
+
+enable snyk code and scan the code
+
+---
+
+commit the snyk fixes  and push
