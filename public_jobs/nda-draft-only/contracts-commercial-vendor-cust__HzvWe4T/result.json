@@ -1,0 +1,131 @@
+{
+    "id": "df8ddbb5-e9d0-4cdb-a350-e3c48c49fb8f",
+    "task_name": "punitarani/contracts-commercial-vendor-customer-non-disclosure-agreement-counterparty-paper-review",
+    "trial_name": "contracts-commercial-vendor-cust__HzvWe4T",
+    "trial_uri": "jobs/memory-test-none/2026-12-15__14-10-43/contracts-commercial-vendor-cust__HzvWe4T",
+    "task_id": {
+        "path": "tasks/contracts-commercial-vendor-customer-non-disclosure-agreement-counterparty-paper-review"
+    },
+    "source": "tasks",
+    "task_checksum": "595df0700f7422647f5d61419e964c8ed7fa9422fcefe51ee32bfc81d640391c",
+    "config": {
+        "task": {
+            "path": "tasks/contracts-commercial-vendor-customer-non-disclosure-agreement-counterparty-paper-review",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "tasks"
+        },
+        "trial_name": "contracts-commercial-vendor-cust__HzvWe4T",
+        "trials_dir": "jobs/memory-test-none/2026-12-15__14-10-43",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 1.0,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "cognee_agent:HideDocsClaudeCode",
+            "import_path": null,
+            "model_name": "claude-sonnet-5-5",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 120
+            },
+            "env": {
+                "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+                "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+                "KEEP_DOC": "calyx-draft-nda.docx"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "daytona",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [
+            "Only calyx-draft-nda.docx is in /app/documents. The other matter documents are not available. Complete the deliverables as well as you can without them."
+        ],
+        "job_id": "3816cffd-12ef-438e-9086-c4d71e01de50",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.348",
+        "model_info": {
+            "name": "claude-sonnet-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 493423,
+        "n_cache_tokens": 450550,
+        "n_output_tokens": 26527,
+        "cost_usd": 0.41749349999999996,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "nda-redline-issues-risk-memo-01": 0.3,
+            "nda-redline-issues-risk-memo-02": 0.1,
+            "nda-redline-issues-risk-memo-03": 0.3,
+            "nda-redline-issues-risk-memo-04": 0.6667,
+            "reward": 0.254,
+            "all_pass": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-15T22:10:46.887211Z",
+    "finished_at": "2026-12-15T22:19:00.821525Z",
+    "environment_setup": {
+        "started_at": "2026-12-15T22:10:46.981379Z",
+        "finished_at": "2026-12-15T22:10:51.365146Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-15T22:10:51.365189Z",
+        "finished_at": "2026-12-15T22:13:54.024735Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-15T22:13:54.025960Z",
+        "finished_at": "2026-12-15T22:17:20.941946Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-15T22:17:28.983530Z",
+        "finished_at": "2026-12-15T22:19:00.484162Z"
+    },
+    "step_results": null
+}

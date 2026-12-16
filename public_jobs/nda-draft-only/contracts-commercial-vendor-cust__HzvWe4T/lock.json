@@ -1,0 +1,50 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "contracts-commercial-vendor-customer-non-disclosure-agreement-counterparty-paper-review",
+        "type": "local",
+        "digest": "sha256:0f0e5ffd40e4333df01488f942729bb0eb39c9772fa72eee042142bdcb1499b8",
+        "source": "tasks",
+        "path": "tasks/contracts-commercial-vendor-customer-non-disclosure-agreement-counterparty-paper-review"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent_timeout_multiplier": 1.0,
+    "extra_instructions": [
+        {
+            "digest": "sha256:08a46ff75d44f4b26cb8a26c662182d0ff02f84782644329e398942cd6217580"
+        }
+    ],
+    "agent": {
+        "name": "cognee_agent:HideDocsClaudeCode",
+        "model_name": "claude-sonnet-5-5",
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "max_turns": 120
+        },
+        "env": {
+            "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+            "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+            "KEEP_DOC": "calyx-draft-nda.docx"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "daytona",
+        "force_build": false,
+        "delete": true,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "shared"
+    }
+}

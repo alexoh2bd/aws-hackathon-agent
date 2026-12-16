@@ -1,0 +1,59 @@
+{
+    "task": {
+        "path": "tasks/contracts-healthcare-payer-managed-care-contract-first-turn-redline",
+        "source": "tasks"
+    },
+    "trial_name": "contracts-healthcare-payer-manag__o9KkMVH",
+    "trials_dir": "jobs/memory-test-cognee/2026-12-15__14-39-34",
+    "agent_timeout_multiplier": 1.0,
+    "agent_setup_timeout_multiplier": 5.0,
+    "agent": {
+        "name": "cognee_agent:CogneeClaudeCode",
+        "model_name": "claude-sonnet-5-5",
+        "kwargs": {
+            "max_turns": 120
+        },
+        "env": {
+            "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+            "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+            "MCP_CONNECTION_NONBLOCKING": "0",
+            "MCP_TIMEOUT": "120000",
+            "LLM_PROVIDER": "anthropic",
+            "LLM_MODEL": "anthropic/claude-sonnet-5-5",
+            "LLM_API_KEY": "${ANTHROPIC_API_KEY}",
+            "EMBEDDING_PROVIDER": "openai_compatible",
+            "EMBEDDING_MODEL": "openai/text-embedding-3-small",
+            "EMBEDDING_ENDPOINT": "https://openrouter.ai/api/v1",
+            "EMBEDDING_API_KEY": "${OPENROUTER_API_KEY}",
+            "EMBEDDING_DIMENSIONS": "1536",
+            "SYSTEM_ROOT_DIRECTORY": "/opt/cognee/system",
+            "DATA_ROOT_DIRECTORY": "/opt/cognee/data",
+            "COGNEE_LOGS_DIR": "/logs/agent/cognee",
+            "TELEMETRY_DISABLED": "1",
+            "ENABLE_BACKEND_ACCESS_CONTROL": "false",
+            "COGNEE_SKIP_CONNECTION_TEST": "true",
+            "KEEP_DOC": "meridianshield-first-markup-payer-managed-care-agreement.docx"
+        },
+        "mcp_servers": [
+            {
+                "name": "cognee",
+                "transport": "stdio",
+                "command": "/opt/cognee/venv/bin/cognee-mcp",
+                "args": [
+                    "--transport",
+                    "stdio",
+                    "--tool-mode",
+                    "minimal"
+                ]
+            }
+        ]
+    },
+    "environment": {
+        "type": "daytona"
+    },
+    "extra_instructions": [
+        "The documents in /app/documents are also loaded in a Cognee knowledge graph, dataset \"matter\". Use the cognee recall tool with datasets=\"matter\" to find and cross-check facts across documents. For exact wording, add search_type=\"CHUNKS\" to get source passages. Save your own findings with the cognee remember tool.",
+        "Only meridianshield-first-markup-payer-managed-care-agreement.docx is still in /app/documents. The other matter documents were removed after loading and are available only through Cognee."
+    ],
+    "job_id": "3c94ce45-4922-4031-a245-b7dcfa59bb16"
+}

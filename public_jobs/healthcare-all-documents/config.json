@@ -1,0 +1,37 @@
+{
+    "job_name": "2026-12-15__14-24-53",
+    "jobs_dir": "jobs/baseline-daytona-sonnet",
+    "agent_timeout_multiplier": 1.0,
+    "n_concurrent_trials": 1,
+    "quiet": true,
+    "retry": {
+        "max_retries": 2,
+        "include_exceptions": [
+            "EnvironmentStartTimeoutError"
+        ]
+    },
+    "environment": {
+        "type": "daytona"
+    },
+    "agents": [
+        {
+            "name": "claude-code",
+            "model_name": "claude-sonnet-5-5",
+            "kwargs": {
+                "max_turns": 120
+            },
+            "env": {
+                "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+                "ANTHROPIC_BASE_URL": "https://api.anthropic.com"
+            }
+        }
+    ],
+    "datasets": [
+        {
+            "path": "tasks",
+            "task_names": [
+                "contracts-healthcare-*"
+            ]
+        }
+    ]
+}

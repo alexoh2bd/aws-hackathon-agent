@@ -1,0 +1,41 @@
+{
+    "job_name": "2026-12-15__14-10-43",
+    "jobs_dir": "jobs/memory-test-none",
+    "agent_timeout_multiplier": 1.0,
+    "n_concurrent_trials": 1,
+    "quiet": true,
+    "retry": {
+        "max_retries": 2,
+        "include_exceptions": [
+            "EnvironmentStartTimeoutError"
+        ]
+    },
+    "environment": {
+        "type": "daytona"
+    },
+    "agents": [
+        {
+            "name": "cognee_agent:HideDocsClaudeCode",
+            "model_name": "claude-sonnet-5-5",
+            "kwargs": {
+                "max_turns": 120
+            },
+            "env": {
+                "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+                "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+                "KEEP_DOC": "calyx-draft-nda.docx"
+            }
+        }
+    ],
+    "datasets": [
+        {
+            "path": "tasks",
+            "task_names": [
+                "contracts-commercial-*"
+            ]
+        }
+    ],
+    "extra_instructions": [
+        "Only calyx-draft-nda.docx is in /app/documents. The other matter documents are not available. Complete the deliverables as well as you can without them."
+    ]
+}
