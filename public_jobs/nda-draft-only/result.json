@@ -1,0 +1,69 @@
+{
+    "id": "3816cffd-12ef-438e-9086-c4d71e01de50",
+    "started_at": "2026-12-15T14:10:44.006135",
+    "updated_at": "2026-12-15T14:19:00.843865",
+    "finished_at": "2026-12-15T14:19:00.843865",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__claude-sonnet-5-5__tasks": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "all_pass": 0.0,
+                        "nda-redline-issues-risk-memo-01": 0.3,
+                        "nda-redline-issues-risk-memo-02": 0.1,
+                        "nda-redline-issues-risk-memo-03": 0.3,
+                        "nda-redline-issues-risk-memo-04": 0.6667,
+                        "reward": 0.254
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "nda-redline-issues-risk-memo-01": {
+                        "0.3": [
+                            "contracts-commercial-vendor-cust__HzvWe4T"
+                        ]
+                    },
+                    "nda-redline-issues-risk-memo-02": {
+                        "0.1": [
+                            "contracts-commercial-vendor-cust__HzvWe4T"
+                        ]
+                    },
+                    "nda-redline-issues-risk-memo-03": {
+                        "0.3": [
+                            "contracts-commercial-vendor-cust__HzvWe4T"
+                        ]
+                    },
+                    "nda-redline-issues-risk-memo-04": {
+                        "0.6667": [
+                            "contracts-commercial-vendor-cust__HzvWe4T"
+                        ]
+                    },
+                    "reward": {
+                        "0.254": [
+                            "contracts-commercial-vendor-cust__HzvWe4T"
+                        ]
+                    },
+                    "all_pass": {
+                        "0.0": [
+                            "contracts-commercial-vendor-cust__HzvWe4T"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 493423,
+        "n_cache_tokens": 450550,
+        "n_output_tokens": 26527,
+        "cost_usd": 0.41749349999999996
+    }
+}

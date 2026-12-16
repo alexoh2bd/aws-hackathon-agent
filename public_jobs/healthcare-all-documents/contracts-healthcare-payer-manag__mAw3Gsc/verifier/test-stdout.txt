@@ -1,0 +1,24 @@
+extracted counter-turn-redline.docx -> counter-turn-redline.docx.md
+extracted cover-note.docx -> cover-note.docx.md
+Downloading litellm (54.0MiB)
+Downloading hf-xet (4.2MiB)
+Downloading openai (2.6MiB)
+Downloading aiohttp (1.8MiB)
+Downloading botocore (16.8MiB)
+Downloading tokenizers (3.2MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading tiktoken (1.1MiB)
+ Downloaded tiktoken
+ Downloaded aiohttp
+ Downloaded pydantic-core
+ Downloaded tokenizers
+ Downloaded hf-xet
+ Downloaded openai
+ Downloaded botocore
+ Downloaded litellm
+Installed 61 packages in 1.17s
+counter-turn-redline-cover-note-01: 1.0
+counter-turn-redline-cover-note-02: 0.95
+counter-turn-redline-cover-note-03: 0.9474
+reward: 0.9661
+all_pass: 0.0

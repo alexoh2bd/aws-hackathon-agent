@@ -1,0 +1,127 @@
+{
+    "id": "a404a8a7-ef44-4ceb-b186-dd550284001b",
+    "task_name": "punitarani/contracts-healthcare-payer-managed-care-contract-first-turn-redline",
+    "trial_name": "contracts-healthcare-payer-manag__mAw3Gsc",
+    "trial_uri": "jobs/baseline-daytona-sonnet/2026-12-15__14-24-53/contracts-healthcare-payer-manag__mAw3Gsc",
+    "task_id": {
+        "path": "tasks/contracts-healthcare-payer-managed-care-contract-first-turn-redline"
+    },
+    "source": "tasks",
+    "task_checksum": "8c771d76d36f63fb90c5368fa99a652d0a0d70573b03fae75873cfb2ddfef58f",
+    "config": {
+        "task": {
+            "path": "tasks/contracts-healthcare-payer-managed-care-contract-first-turn-redline",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "tasks"
+        },
+        "trial_name": "contracts-healthcare-payer-manag__mAw3Gsc",
+        "trials_dir": "jobs/baseline-daytona-sonnet/2026-12-15__14-24-53",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 1.0,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "claude-sonnet-5-5",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 120
+            },
+            "env": {
+                "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+                "ANTHROPIC_BASE_URL": "https://api.anthropic.com"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "daytona",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "5c141a8c-28f6-4151-a8d6-f9e9f005acba",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.348",
+        "model_info": {
+            "name": "claude-sonnet-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 9120299,
+        "n_cache_tokens": 8776584,
+        "n_output_tokens": 101002,
+        "cost_usd": 2.746920899999999,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "counter-turn-redline-cover-note-01": 1.0,
+            "counter-turn-redline-cover-note-02": 0.95,
+            "counter-turn-redline-cover-note-03": 0.9474,
+            "reward": 0.9661,
+            "all_pass": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-15T22:24:54.355814Z",
+    "finished_at": "2026-12-15T22:39:52.374292Z",
+    "environment_setup": {
+        "started_at": "2026-12-15T22:24:54.431931Z",
+        "finished_at": "2026-12-15T22:24:57.307424Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-15T22:24:57.307592Z",
+        "finished_at": "2026-12-15T22:26:35.509285Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-15T22:26:35.509800Z",
+        "finished_at": "2026-12-15T22:38:50.829049Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-15T22:38:56.950314Z",
+        "finished_at": "2026-12-15T22:39:52.235040Z"
+    },
+    "step_results": null
+}

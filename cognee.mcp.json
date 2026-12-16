@@ -1,0 +1,1 @@
+{"mcpServers": {"cognee": {"type": "stdio", "command": "/opt/cognee/venv/bin/cognee-mcp", "args": ["--transport", "stdio", "--tool-mode", "minimal"]}}}

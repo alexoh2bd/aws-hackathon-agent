@@ -1,0 +1,25 @@
+extracted nda-redline.docx -> nda-redline.docx.md
+extracted issues-risk-memo.docx -> issues-risk-memo.docx.md
+Downloading openai (2.6MiB)
+Downloading tiktoken (1.1MiB)
+Downloading aiohttp (1.8MiB)
+Downloading litellm (54.0MiB)
+Downloading hf-xet (4.2MiB)
+Downloading botocore (16.8MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading tokenizers (3.2MiB)
+ Downloaded tiktoken
+ Downloaded aiohttp
+ Downloaded pydantic-core
+ Downloaded tokenizers
+ Downloaded hf-xet
+ Downloaded openai
+ Downloaded botocore
+ Downloaded litellm
+Installed 61 packages in 1.44s
+nda-redline-issues-risk-memo-01: 0.3
+nda-redline-issues-risk-memo-02: 0.1
+nda-redline-issues-risk-memo-03: 0.3
+nda-redline-issues-risk-memo-04: 0.6667
+reward: 0.254
+all_pass: 0.0
