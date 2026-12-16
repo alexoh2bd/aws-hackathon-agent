@@ -1,10 +1,7 @@
-from daytona import Daytona, DaytonaConfig
+from daytona import Daytona
 
-# Define the configuration
-config = DaytonaConfig(api_key="DAYTONA_API_KEYY")
-
-# Initialize the Daytona client
-day = Daytona(config)
+# Initialize the Daytona client, which reads DAYTONA_API_KEY from the environment
+day = Daytona()
 
 # Create the Sandbox instance
 sandbox = day.create()

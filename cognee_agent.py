@@ -13,6 +13,8 @@ mkdir -p /opt/cognee/docs /logs/agent
 exec > /logs/agent/cognee-setup.log 2>&1
 uv venv -q --python 3.12 /opt/cognee/venv
 uv pip install -q --python /opt/cognee/venv/bin/python cognee==1.6.13
+# Snyk flags these (fastembed only pulls in loguru and pillow) and this setup never uses them. Cognee pins gunicorn below the fixed 27.0.0.
+uv pip uninstall -q --python /opt/cognee/venv/bin/python gunicorn fastembed loguru pillow setuptools
 ln -sf /opt/cognee/venv/bin/cognee-cli /usr/local/bin/cognee-cli
 cd /app/documents
 for f in *; do
