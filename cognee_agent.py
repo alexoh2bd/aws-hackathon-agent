@@ -13,9 +13,9 @@ test -z "$KEEP_DOC" || test -f "/app/documents/$KEEP_DOC"
 mkdir -p /opt/cognee/docs /logs/agent
 exec > /logs/agent/cognee-setup.log 2>&1
 uv venv -q --python 3.12 /opt/cognee/venv
-uv pip install -q --python /opt/cognee/venv/bin/python 'cognee[anthropic]==1.6.13' 'fastmcp>=3.4,<4' dateparser
-# --no-deps: cognee-mcp requires torch, whose GPU libraries fill the sandbox's 10 GB disk.
-uv pip install -q --no-deps --python /opt/cognee/venv/bin/python cognee-mcp==0.5.13
+uv pip install -q --python /opt/cognee/venv/bin/python cognee==1.6.13
+# Snyk flags these (fastembed only pulls in loguru and pillow) and this setup never uses them. Cognee pins gunicorn below the fixed 27.0.0.
+uv pip uninstall -q --python /opt/cognee/venv/bin/python gunicorn fastembed loguru pillow setuptools
 ln -sf /opt/cognee/venv/bin/cognee-cli /usr/local/bin/cognee-cli
 cd /app/documents
 for f in *; do
